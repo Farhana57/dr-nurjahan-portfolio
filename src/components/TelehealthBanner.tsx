@@ -29,7 +29,7 @@ export function TelehealthBanner() {
 
             <div className="flex flex-col sm:flex-row gap-3.5 w-full lg:w-auto shrink-0">
               <a
-                href="https://wa.me/8801759945057?text=Hello,%20I%20want%20to%20book%20an%20online%20consultation."
+                href="https://wa.me/8801601874467?text=Hello,%20I%20want%20to%20book%20an%20online%20consultation."
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn-primary text-center justify-center shadow-lg"

@@ -248,7 +248,7 @@ export const en = {
       {
         question: "How do I book a serial?",
         answer:
-          "Use the booking form on this page, call the serial numbers directly (01926-576245), or ask at the hospital desk.",
+          "Use the booking form on this page, call the serial number directly (01926-576245), or reach out on WhatsApp / bKash at 01601874467.",
       },
       {
         question: "What should I bring to my first visit?",
@@ -288,14 +288,14 @@ export const en = {
       "Our team calls to confirm your serial and exact slot.",
       "Arrive ten minutes early with your reports.",
     ],
-    panelHoursLabel: "Contact numbers",
-    panelHours: "01926-576245 · 01601-878867",
+    panelHoursLabel: "Contact & bKash numbers",
+    panelHours: "Serial: 01926-576245 · WhatsApp / bKash: 01601874467",
     panelCallLabel: "Prefer to talk?",
     form: {
       name: "Full name",
       namePlaceholder: "e.g. Rukhsana Akter",
-      phone: "Mobile number",
-      phonePlaceholder: "e.g. 01926-576245",
+      phone: "Mobile number (WhatsApp / bKash)",
+      phonePlaceholder: "e.g. 01601874467",
       chamber: "Chamber",
       chamberPlaceholder: "Choose a chamber",
       service: "Service",
@@ -315,7 +315,7 @@ export const en = {
       errors: {
         name: "Please enter your full name.",
         phone:
-          "Enter a valid Bangladeshi mobile number (e.g. 01926-576245).",
+          "Enter a valid Bangladeshi mobile number (e.g. 01601874467 or 01926-576245).",
         chamber: "Please choose a chamber.",
         service: "Please choose a service.",
         date: "Please choose a preferred date.",
@@ -345,8 +345,8 @@ export const en = {
       "Thoughtful, evidence-based gynecology and obstetric care for the women of Jashore — in Bangla and English.",
     exploreTitle: "Explore",
     contactTitle: "Contact",
-    hoursTitle: "Serial & Hotline",
-    hoursLines: ["01926-576245", "01601-878867"],
+    hoursTitle: "Serial & WhatsApp",
+    hoursLines: ["Serial: 01926-576245", "WhatsApp / bKash: 01601874467"],
     closed: "Friday · closed",
     emergency:
       "For an emergency, call 999 or go to your nearest hospital.",
@@ -358,8 +358,8 @@ export const en = {
   floating: {
     whatsapp: "WhatsApp",
     call: "Call",
-    whatsappLabel: "Chat on WhatsApp",
-    callLabel: "Call the chamber",
+    whatsappLabel: "Chat on WhatsApp (01601874467)",
+    callLabel: "Call for serial (01926-576245)",
     whatsappMessage:
       "Assalamu alaikum, I would like to book a serial with Dr. Nurjahan (Mukti).",
   },

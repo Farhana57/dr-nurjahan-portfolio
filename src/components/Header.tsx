@@ -8,7 +8,7 @@ import {
   Phone,
   X,
 } from "lucide-react";
-import { CONTACT, useLang, type Lang } from "../i18n";
+import { useLang, type Lang } from "../i18n";
 import { Monogram } from "./ui";
 
 export function LangSwitch({
@@ -100,6 +100,11 @@ export function Header({ currentView = "home", onNavigate }: HeaderProps) {
   const [open, setOpen] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
 
+  const topPhones = [
+    { display: "01926-576245", href: "tel:+8801926576245" },
+    { display: "01601874467", href: "tel:+8801601874467" },
+  ];
+
   // মেনু আইটেমগুলোতে action বা section id যুক্ত করা হলো
   const navItems = [
     { id: "home", label: t.nav.home, type: "section", target: "home" },
@@ -164,13 +169,20 @@ export function Header({ currentView = "home", onNavigate }: HeaderProps) {
             <span className="sm:hidden">{t.topbar.hoursShort}</span>
             <span className="hidden sm:inline">{t.topbar.hours}</span>
           </span>
-          <a
-            href={CONTACT.phoneHref}
-            className="flex items-center gap-1.5 transition hover:text-white"
-          >
-            <Phone className="h-3 w-3 text-sky-400" aria-hidden="true" />
-            {CONTACT.phoneDisplay}
-          </a>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <Phone className="h-3 w-3 shrink-0 text-sky-400" aria-hidden="true" />
+            {topPhones.map((phone, idx) => (
+              <span key={phone.href} className="inline-flex items-center gap-2 sm:gap-3">
+                {idx > 0 && <span className="text-white/30">|</span>}
+                <a
+                  href={phone.href}
+                  className="transition hover:text-white"
+                >
+                  {phone.display}
+                </a>
+              </span>
+            ))}
+          </div>
         </div>
       </div>
 

@@ -1,10 +1,9 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   User,
   Phone,
   MapPin,
   HeartHandshake,
-  Send,
   Calendar,
   Stethoscope,
   CreditCard,
@@ -14,46 +13,76 @@ import {
   Printer,
   CheckCircle2,
   ArrowLeft,
+  MessageCircle,
+  Send,
 } from "lucide-react";
 import { useLang } from "../i18n";
 
 interface ReceiptData {
-  receiptNo: string;
+  serialNo: number;
   date: string;
   type: "general" | "project";
   patientName: string;
   age: string;
   guardianName: string;
-  address: string;
   mobile: string;
+  address: string;
   chamber: string;
   preferredDate: string;
+  problem: string;
   paymentMethod: string;
   trxId: string;
   advancePaid: number;
 }
 
+const SERIAL_STORAGE_PREFIX = "dr_nurjahan_patient_serial_daily_v1";
+const DOCTOR_WHATSAPP_NUMBER = "8801601874467";
+const BKASH_NUMBER = "01621874587";
+const PROJECT_ADVANCE_AMOUNT = 2000;
+
+function getTodayDateKey(): string {
+  const now = new Date();
+  const yyyy = now.getFullYear();
+  const mm = String(now.getMonth() + 1).padStart(2, "0");
+  const dd = String(now.getDate()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+function getSerialStorageKey(dateKey: string, chamber?: string): string {
+  const safeDate =
+    dateKey && dateKey.trim() ? dateKey.trim() : getTodayDateKey();
+  const safeChamber = chamber ? chamber.trim() : "default";
+  return `${SERIAL_STORAGE_PREFIX}_${safeDate}_${safeChamber}`;
+}
+
+function readSerialFromStorage(storageKey: string): number {
+  const saved = localStorage.getItem(storageKey);
+  const parsed = saved ? parseInt(saved, 10) : 1;
+  return Number.isNaN(parsed) || parsed < 1 ? 1 : parsed;
+}
+
+function formatBdPhoneForWhatsApp(rawPhone: string): string {
+  const digits = rawPhone.replace(/\D/g, "");
+  if (!digits) return "";
+  if (digits.startsWith("880")) return digits;
+  if (digits.startsWith("0")) return `88${digits}`;
+  return `880${digits}`;
+}
+
 export function Booking() {
   const { lang } = useLang();
 
-  // Active Tab State: 'general' or 'project'
   const [activeTab, setActiveTab] = useState<"general" | "project">("general");
   const [copied, setCopied] = useState(false);
   const [loading, setLoading] = useState(false);
-
-  // Receipt View State
   const [receipt, setReceipt] = useState<ReceiptData | null>(null);
 
-  // Fixed Advance Amount for Normal Delivery Project
-  const PROJECT_ADVANCE_AMOUNT = 2000;
-
-  // Form State
   const [formData, setFormData] = useState({
     patientName: "",
     age: "",
     guardianName: "",
-    address: "",
     mobile: "",
+    address: "",
     chamber: "ইবনে সিনা হাসপাতাল (দড়াটানা)",
     preferredDate: "",
     problem: "",
@@ -61,154 +90,263 @@ export function Booking() {
     trxId: "",
   });
 
+  const activeSerialKey = getSerialStorageKey(
+    activeTab === "general" ? formData.preferredDate : getTodayDateKey(),
+    activeTab === "general" ? formData.chamber : "normal_delivery_project"
+  );
+
+  const [nextSerialNo, setNextSerialNo] = useState<number>(() =>
+    readSerialFromStorage(activeSerialKey)
+  );
+
+  useEffect(() => {
+    setNextSerialNo(readSerialFromStorage(activeSerialKey));
+  }, [activeSerialKey]);
+
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+    >
   ) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleCopyNumber = () => {
-    navigator.clipboard.writeText("01759945057");
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleCopyNumber = async () => {
+    try {
+      await navigator.clipboard.writeText(BKASH_NUMBER);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
   };
 
   const handlePrintReceipt = () => {
     window.print();
   };
 
+  const buildPatientMessage = (data: ReceiptData) => {
+    const rawText =
+      data.type === "general"
+        ? lang === "bn"
+          ? `আসসালামু আলাইকুম ${data.patientName},\nডাঃ নূর জাহান (মুক্তি)-এর চেম্বারে আপনার সিরিয়াল অনুরোধ গ্রহণ করা হয়েছে।\nসিরিয়াল নম্বর: ${data.serialNo}\nচেম্বার: ${data.chamber}\nতারিখ: ${data.preferredDate}\nযোগাযোগ: 01926-576245 / 01601874467`
+          : `Assalamu Alaikum ${data.patientName},\nYour appointment request with Dr. Nurjahan (Mukti) has been recorded.\nSerial No: ${data.serialNo}\nChamber: ${data.chamber}\nDate: ${data.preferredDate}\nContact: 01926-576245 / 01601874467`
+        : lang === "bn"
+        ? `আসসালামু আলাইকুম ${data.patientName},\nNormal Delivery Project-এ আপনার রেজিস্ট্রেশন সম্পন্ন হয়েছে।\nসিরিয়াল নম্বর: ${data.serialNo}\n${
+            data.paymentMethod === "bkash"
+              ? `বিকাশ: ${BKASH_NUMBER} (TrxID: ${data.trxId})\nঅ্যাডভান্স: ২,০০০ টাকা\n`
+              : `পেমেন্ট: চেম্বারে ক্যাশ (২,০০০ টাকা অ্যাডভান্স প্রযোজ্য)\n`
+          }যোগাযোগ: 01926-576245 / 01601874467`
+        : `Assalamu Alaikum ${data.patientName},\nYour Normal Delivery Project registration is recorded.\nSerial No: ${data.serialNo}\n${
+            data.paymentMethod === "bkash"
+              ? `bKash: ${BKASH_NUMBER} (TrxID: ${data.trxId})\nAdvance: 2,000 BDT\n`
+              : `Payment: Cash at Chamber (2,000 BDT Advance applicable)\n`
+          }Contact: 01926-576245 / 01601874467`;
+
+    return encodeURIComponent(rawText);
+  };
+
+  const buildDoctorMessage = (data: ReceiptData) => {
+    const rawText =
+      data.type === "general"
+        ? lang === "bn"
+          ? `সাধারণ চেম্বার সিরিয়াল অনুরোধ\n\n` +
+            `সিরিয়াল নম্বর: ${data.serialNo}\n` +
+            `1. রোগীর নাম: ${data.patientName}\n` +
+            `2. বয়স: ${data.age}\n` +
+            `3. মোবাইল নম্বর: ${data.mobile}\n` +
+            `4. ঠিকানা: ${data.address || "দেওয়া হয়নি"}\n` +
+            `5. চেম্বার: ${data.chamber}\n` +
+            `6. পছন্দের তারিখ: ${data.preferredDate}\n` +
+            `ফি: চেম্বারে সরাসরি পরিশোধযোগ্য (অ্যাডভান্স প্রযোজ্য নয়)`
+          : `General Chamber Appointment Request\n\n` +
+            `Serial No: ${data.serialNo}\n` +
+            `1. Patient Name: ${data.patientName}\n` +
+            `2. Age: ${data.age}\n` +
+            `3. Mobile: ${data.mobile}\n` +
+            `4. Address: ${data.address || "N/A"}\n` +
+            `5. Chamber: ${data.chamber}\n` +
+            `6. Preferred Date: ${data.preferredDate}\n` +
+            `Fee: Payable at Chamber (No Advance Required)`
+        : lang === "bn"
+        ? `Normal Delivery Project - রেজিস্ট্রেশন অনুরোধ\n\n` +
+          `সিরিয়াল নম্বর: ${data.serialNo}\n` +
+          `1. রোগীর নাম: ${data.patientName}\n` +
+          `2. বয়স: ${data.age}\n` +
+          `3. স্বামী/অভিভাবকের নাম: ${data.guardianName}\n` +
+          `4. মোবাইল নম্বর: ${data.mobile}\n` +
+          `5. ঠিকানা: ${data.address}\n` +
+          (data.paymentMethod === "bkash"
+            ? `পেমেন্ট মাধ্যম: বিকাশ (bKash Personal - ${BKASH_NUMBER})\nঅ্যাডভান্স পরিশোধিত: ২,০০০ টাকা (ফিক্সড)\nTransaction ID: ${data.trxId}`
+            : `পেমেন্ট মাধ্যম: চেম্বারে সরাসরি ক্যাশ (২,০০০ টাকা অ্যাডভান্স প্রযোজ্য)`)
+        : `Normal Delivery Project - Registration Request\n\n` +
+          `Serial No: ${data.serialNo}\n` +
+          `1. Patient Name: ${data.patientName}\n` +
+          `2. Age: ${data.age}\n` +
+          `3. Guardian Name: ${data.guardianName}\n` +
+          `4. Mobile: ${data.mobile}\n` +
+          `5. Address: ${data.address}\n` +
+          (data.paymentMethod === "bkash"
+            ? `Payment Method: bKash Personal (${BKASH_NUMBER})\nAdvance Paid: 2,000 BDT (Fixed)\nTransaction ID: ${data.trxId}`
+            : `Payment Method: Pay Cash at Chamber (2,000 BDT Advance applicable)`);
+
+    return encodeURIComponent(rawText);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
-    // Generate Unique Receipt ID
-    const randomNum = Math.floor(10000 + Math.random() * 90000);
-    const receiptNo = `${activeTab === "project" ? "NDP" : "APT"}-${randomNum}`;
+    const currentKey = getSerialStorageKey(
+      activeTab === "general" ? formData.preferredDate : getTodayDateKey(),
+      activeTab === "general" ? formData.chamber : "normal_delivery_project"
+    );
+    const assignedSerial = readSerialFromStorage(currentKey);
     const today = new Date().toLocaleDateString("en-GB");
-
     const isProjectBkash =
       activeTab === "project" && formData.paymentMethod === "bkash";
 
     const payloadData = {
-      receiptNo,
+      serialNo: assignedSerial,
+      receiptNo: String(assignedSerial),
       date: today,
       type: activeTab,
       patientName: formData.patientName,
       age: formData.age,
       guardianName: activeTab === "project" ? formData.guardianName : "",
-      address: formData.address,
+      phone: formData.mobile,
       mobile: formData.mobile,
-      chamber: activeTab === "general" ? formData.chamber : "Normal Delivery Project",
+      address: formData.address,
+      chamber:
+        activeTab === "general" ? formData.chamber : "Normal Delivery Project",
       preferredDate: activeTab === "general" ? formData.preferredDate : "",
+      problem: formData.problem,
       paymentMethod: activeTab === "general" ? "none" : formData.paymentMethod,
       trxId: formData.trxId.toUpperCase(),
       advancePaid: isProjectBkash ? PROJECT_ADVANCE_AMOUNT : 0,
     };
 
     try {
-      // ব্যাকএন্ড API-এ ডেটা পাঠানো হচ্ছে
-      // প্রডাকশনের জন্য এখানে লোকালহোস্টের পরিবর্তে আপনার লাইভ ব্যাকএন্ড URL ব্যবহার করতে হবে
-      const apiUrl = import.meta.env.PROD 
-        ? 'https://your-backend-url.onrender.com/api/appointments' 
-        : 'http://localhost:5000/api/appointments';
-
+      const apiUrl = "https://www.drnurjahanmukti.com/api/appointments";
       const apiResponse = await fetch(apiUrl, {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify(payloadData),
       });
 
       const apiResult = await apiResponse.json();
-
       if (!apiResult.success) {
-        console.error('Database save warning:', apiResult.error);
+        console.error("Database save warning:", apiResult.error);
       }
     } catch (err) {
-      console.error('Backend connection error:', err);
+      console.error("Backend connection error:", err);
     } finally {
       setLoading(false);
     }
 
     const generatedReceipt: ReceiptData = {
-      receiptNo,
+      serialNo: assignedSerial,
       date: today,
       type: activeTab,
       patientName: formData.patientName,
       age: formData.age,
       guardianName: formData.guardianName,
-      address: formData.address,
       mobile: formData.mobile,
-      chamber: formData.chamber,
+      address: formData.address,
+      chamber:
+        activeTab === "general" ? formData.chamber : "Normal Delivery Project",
       preferredDate: formData.preferredDate,
+      problem: formData.problem,
       paymentMethod: activeTab === "general" ? "none" : formData.paymentMethod,
       trxId: formData.trxId.toUpperCase(),
       advancePaid: isProjectBkash ? PROJECT_ADVANCE_AMOUNT : 0,
     };
 
-    // Set Receipt to display on screen
+    const nextCount = assignedSerial + 1;
+    localStorage.setItem(currentKey, String(nextCount));
+    setNextSerialNo(nextCount);
     setReceipt(generatedReceipt);
 
-    // Prepare WhatsApp Message
-    let message = "";
-
-    if (activeTab === "general") {
-      message =
-        lang === "bn"
-          ? `*সাধারণ চেম্বার সিরিয়াল অনুরোধ*%0A%0A` +
-            `🔖 *Serial / Receipt No:* ${receiptNo}%0A` +
-            `👤 *রোগীর নাম:* ${formData.patientName}%0A` +
-            `🎂 *বয়স:* ${formData.age}%0A` +
-            `📱 *মোবাইল নম্বর:* ${formData.mobile}%0A` +
-            `📍 *ঠিকানা:* ${formData.address || "দেওয়া হয়নি"}%0A` +
-            `🏥 *চেম্বার:* ${formData.chamber}%0A` +
-            `📅 *পছন্দের তারিখ:* ${formData.preferredDate}%0A` +
-            `💳 *ফি:* চেম্বারে সরাসরি পরিশোধযোগ্য (অ্যাডভান্স প্রযোজ্য নয়)`
-          : `*General Chamber Appointment Request*%0A%0A` +
-            `🔖 *Serial / Receipt No:* ${receiptNo}%0A` +
-            `👤 *Patient Name:* ${formData.patientName}%0A` +
-            `🎂 *Age:* ${formData.age}%0A` +
-            `📱 *Mobile:* ${formData.mobile}%0A` +
-            `📍 *Address:* ${formData.address || "N/A"}%0A` +
-            `🏥 *Chamber:* ${formData.chamber}%0A` +
-            `📅 *Preferred Date:* ${formData.preferredDate}%0A` +
-            `💳 *Fee:* Payable at Chamber (No Advance Required)`;
-    } else {
-      const paymentInfoBn =
-        formData.paymentMethod === "bkash"
-          ? `💳 *পেমেন্ট মাধ্যম:* বিকাশ (bKash Personal)%0A💰 *অ্যাডভান্স পরিশোধিত:* ২,০০০ টাকা (ফিক্সড)%0A🧾 *Transaction ID:* ${formData.trxId.toUpperCase()}%0A🔖 *Receipt No:* ${receiptNo}`
-          : `💳 *পেমেন্ট মাধ্যম:* চেম্বারে সরাসরি ক্যাশ (২,০০০ টাকা অ্যাডভান্স প্রযোজ্য)%0A🔖 *Booking ID:* ${receiptNo}`;
-
-      const paymentInfoEn =
-        formData.paymentMethod === "bkash"
-          ? `💳 *Payment Method:* bKash Personal%0A💰 *Advance Paid:* 2,000 BDT (Fixed)%0A🧾 *Transaction ID:* ${formData.trxId.toUpperCase()}%0A🔖 *Receipt No:* ${receiptNo}`
-          : `💳 *Payment Method:* Pay Cash at Chamber (2,000 BDT Advance applicable)%0A🔖 *Booking ID:* ${receiptNo}`;
-
-      message =
-        lang === "bn"
-          ? `*Normal Delivery Project - রেজিস্ট্রেশন অনুরোধ*%0A%0A` +
-            `👤 *রোগীর নাম:* ${formData.patientName}%0A` +
-            `🎂 *বয়স:* ${formData.age}%0A` +
-            `👨‍👩‍👧 *স্বামী/অভিভাবকের নাম:* ${formData.guardianName}%0A` +
-            `📍 *ঠিকানা:* ${formData.address}%0A` +
-            `📱 *মোবাইল নম্বর:* ${formData.mobile}%0A` +
-            `${paymentInfoBn}`
-          : `*Normal Delivery Project - Registration Request*%0A%0A` +
-            `👤 *Patient Name:* ${formData.patientName}%0A` +
-            `🎂 *Age:* ${formData.age}%0A` +
-            `👨‍👩‍👧 *Guardian Name:* ${formData.guardianName}%0A` +
-            `📍 *Address:* ${formData.address}%0A` +
-            `📱 *Mobile:* ${formData.mobile}%0A` +
-            `${paymentInfoEn}`;
-    }
-
-    window.open(`https://wa.me/8801759945057?text=${message}`, "_blank");
+    const doctorWaUrl = `https://wa.me/${DOCTOR_WHATSAPP_NUMBER}?text=${buildDoctorMessage(
+      generatedReceipt
+    )}`;
+    window.open(doctorWaUrl, "_blank", "noopener,noreferrer");
   };
 
+  const receiptItems = receipt
+    ? [
+        {
+          no: 1,
+          label: lang === "bn" ? "রোগীর নাম:" : "Patient Name:",
+          value: receipt.patientName,
+          bold: true,
+        },
+        {
+          no: 2,
+          label: lang === "bn" ? "বয়স:" : "Age:",
+          value: receipt.age,
+        },
+        ...(receipt.type === "project"
+          ? [
+              {
+                no: 3,
+                label:
+                  lang === "bn"
+                    ? "স্বামী / অভিভাবকের নাম:"
+                    : "Husband / Guardian Name:",
+                value: receipt.guardianName || "N/A",
+              },
+            ]
+          : []),
+        {
+          no: receipt.type === "project" ? 4 : 3,
+          label: lang === "bn" ? "মোবাইল নম্বর:" : "Mobile Number:",
+          value: receipt.mobile,
+        },
+        {
+          no: receipt.type === "project" ? 5 : 4,
+          label: lang === "bn" ? "ঠিকানা:" : "Address:",
+          value: receipt.address || "N/A",
+        },
+        ...(receipt.type === "general"
+          ? [
+              {
+                no: 5,
+                label: lang === "bn" ? "নির্বাচিত চেম্বার:" : "Chamber:",
+                value: receipt.chamber,
+              },
+              {
+                no: 6,
+                label: lang === "bn" ? "পছন্দের তারিখ:" : "Preferred Date:",
+                value: receipt.preferredDate,
+              },
+            ]
+          : []),
+      ]
+    : [];
+
+  const patientWhatsAppDigits = receipt
+    ? formatBdPhoneForWhatsApp(receipt.mobile)
+    : "";
+  const patientWhatsAppUrl =
+    receipt && patientWhatsAppDigits
+      ? `https://wa.me/${patientWhatsAppDigits}?text=${buildPatientMessage(
+          receipt
+        )}`
+      : "";
+  const doctorWhatsAppDirectUrl = receipt
+    ? `https://wa.me/${DOCTOR_WHATSAPP_NUMBER}?text=${buildDoctorMessage(
+        receipt
+      )}`
+    : "";
+
   return (
-    <section id="book" className="py-16 bg-gradient-to-b from-mist/50 to-white">
-      {/* Print-only CSS for clean receipt printing */}
+    <section
+      id="book"
+      className="py-16 bg-gradient-to-b from-mist/50 to-white"
+    >
       <style>{`
         @media print {
           body * {
@@ -234,7 +372,7 @@ export function Booking() {
       <div className="shell max-w-4xl mx-auto">
         {receipt ? (
           <div className="space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-4 no-print">
+            <div className="flex flex-wrap items-center justify-between gap-3 no-print">
               <button
                 type="button"
                 onClick={() => setReceipt(null)}
@@ -244,19 +382,46 @@ export function Booking() {
                 {lang === "bn" ? "নতুন বুকিং করুন" : "Back to Booking Form"}
               </button>
 
-              <button
-                type="button"
-                onClick={handlePrintReceipt}
-                className="btn btn-primary px-6 py-2.5 shadow-md"
-              >
-                <Printer className="h-4 w-4 mr-2" />
-                {lang === "bn"
-                  ? "রিসিপ্ট ডাউনলোড / প্রিন্ট করুন (PDF)"
-                  : "Download / Print Receipt (PDF)"}
-              </button>
+              <div className="flex flex-wrap items-center gap-2.5">
+                {patientWhatsAppUrl && (
+                  <a
+                    href={patientWhatsAppUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-sm transition hover:opacity-95"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    {lang === "bn"
+                      ? `রোগীর নম্বরে WhatsApp (${receipt.mobile})`
+                      : `WhatsApp Patient (${receipt.mobile})`}
+                  </a>
+                )}
+
+                <a
+                  href={doctorWhatsAppDirectUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-sm transition hover:opacity-95"
+                >
+                  <Send className="h-4 w-4" />
+                  {lang === "bn"
+                    ? "ডাক্তারের WhatsApp-এ পাঠান"
+                    : "Send to Doctor WhatsApp"}
+                </a>
+
+                <button
+                  type="button"
+                  onClick={handlePrintReceipt}
+                  className="btn btn-primary px-5 py-2.5 shadow-md"
+                >
+                  <Printer className="h-4 w-4 mr-2" />
+                  {lang === "bn"
+                    ? "সিরিয়াল PDF ডাউনলোড করুন"
+                    : "Download Serial PDF"}
+                </button>
+              </div>
             </div>
 
-            {/* Printable Receipt Card */}
             <div
               id="printable-receipt"
               className="bg-white rounded-[24px] border-2 border-royal/30 shadow-2xl overflow-hidden"
@@ -280,12 +445,12 @@ export function Booking() {
                   </p>
                 </div>
 
-                <div className="bg-white/15 backdrop-blur-sm px-4 py-3 rounded-2xl text-center sm:text-right border border-white/20">
+                <div className="bg-white/15 backdrop-blur-sm px-5 py-3 rounded-2xl text-center sm:text-right border border-white/20">
                   <p className="text-[0.65rem] uppercase tracking-wider text-white/80">
-                    {receipt.type === "project" ? "Receipt / ID No" : "Serial / ID No"}
+                    {lang === "bn" ? "সিরিয়াল নম্বর" : "Serial No"}
                   </p>
-                  <p className="text-lg font-mono font-bold text-amber-300">
-                    {receipt.receiptNo}
+                  <p className="text-3xl font-mono font-bold text-amber-300">
+                    {receipt.serialNo}
                   </p>
                   <p className="text-xs text-white/80 mt-0.5">
                     Date: {receipt.date}
@@ -301,98 +466,53 @@ export function Booking() {
                       <p className="text-sm font-bold text-emerald-900">
                         {receipt.type === "general"
                           ? lang === "bn"
-                            ? "চেম্বার সিরিয়াল কনফার্মেশন স্লিপ"
-                            : "Chamber Appointment Confirmation Slip"
+                            ? `চেম্বার সিরিয়াল কনফার্মেশন স্লিপ (সিরিয়াল #${receipt.serialNo})`
+                            : `Chamber Appointment Confirmation Slip (Serial #${receipt.serialNo})`
                           : receipt.paymentMethod === "bkash"
                           ? lang === "bn"
-                            ? "অ্যাডভান্স পেমেন্ট কনফার্মড (২,০০০ টাকা ফিক্সড)"
-                            : "Advance Payment Confirmed (2,000 BDT Fixed)"
+                            ? `অ্যাডভান্স পেমেন্ট কনফার্মড (সিরিয়াল #${receipt.serialNo} · ২,০০০ টাকা ফিক্সড)`
+                            : `Advance Payment Confirmed (Serial #${receipt.serialNo} · 2,000 BDT Fixed)`
                           : lang === "bn"
-                          ? "নরমাল ডেলিভারি প্রজেক্ট বুকিং স্লিপ"
-                          : "Normal Delivery Project Booking Slip"}
+                          ? `নরমাল ডেলিভারি প্রজেক্ট বুকিং স্লিপ (সিরিয়াল #${receipt.serialNo})`
+                          : `Normal Delivery Project Booking Slip (Serial #${receipt.serialNo})`}
                       </p>
                       <p className="text-xs text-emerald-700">
                         {lang === "bn"
-                          ? "চেম্বারে আসার সময় এই রিসিপ্টটি প্রিন্ট করে বা মোবাইলে সাথে নিয়ে আসবেন।"
-                          : "Please bring a printed or digital copy of this receipt to the chamber."}
+                          ? "রিসিপ্টের PDF সেভ/প্রিন্ট করুন এবং চেম্বারে আসার সময় সাথে রাখুন।"
+                          : "Save/print this serial PDF and bring it when visiting the chamber."}
                       </p>
                     </div>
                   </div>
-                  {receipt.type === "project" && receipt.paymentMethod === "bkash" && (
-                    <span className="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-bold uppercase shrink-0">
-                      PAID ৳2,000
-                    </span>
-                  )}
+                  {receipt.type === "project" &&
+                    receipt.paymentMethod === "bkash" && (
+                      <span className="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-bold uppercase shrink-0">
+                        PAID ৳2,000
+                      </span>
+                    )}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm border-y border-line py-5">
-                  <div>
-                    <span className="text-xs text-muted block">
-                      {lang === "bn" ? "রোগীর নাম:" : "Patient Name:"}
-                    </span>
-                    <span className="font-bold text-ink text-base">
-                      {receipt.patientName}
-                    </span>
-                  </div>
-
-                  <div>
-                    <span className="text-xs text-muted block">
-                      {lang === "bn" ? "বয়স:" : "Age:"}
-                    </span>
-                    <span className="font-semibold text-ink">{receipt.age}</span>
-                  </div>
-
-                  {receipt.type === "project" && (
-                    <div>
-                      <span className="text-xs text-muted block">
-                        {lang === "bn"
-                          ? "স্বামী / অভিভাবকের নাম:"
-                          : "Husband / Guardian Name:"}
+                  {receiptItems.map((item) => (
+                    <div key={item.no} className="flex items-start gap-2.5">
+                      <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-royal/10 text-royal font-mono text-xs font-bold shrink-0 mt-0.5">
+                        {item.no}
                       </span>
-                      <span className="font-semibold text-ink">
-                        {receipt.guardianName}
-                      </span>
+                      <div>
+                        <span className="text-xs text-muted block">
+                          {item.label}
+                        </span>
+                        <span
+                          className={
+                            item.bold
+                              ? "font-bold text-ink text-base"
+                              : "font-semibold text-ink"
+                          }
+                        >
+                          {item.value}
+                        </span>
+                      </div>
                     </div>
-                  )}
-
-                  <div>
-                    <span className="text-xs text-muted block">
-                      {lang === "bn" ? "মোবাইল নম্বর:" : "Mobile Number:"}
-                    </span>
-                    <span className="font-semibold text-ink">
-                      {receipt.mobile}
-                    </span>
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <span className="text-xs text-muted block">
-                      {lang === "bn" ? "ঠিকানা:" : "Address:"}
-                    </span>
-                    <span className="font-semibold text-ink">
-                      {receipt.address || "N/A"}
-                    </span>
-                  </div>
-
-                  {receipt.type === "general" && (
-                    <>
-                      <div>
-                        <span className="text-xs text-muted block">
-                          {lang === "bn" ? "নির্বাচিত চেম্বার:" : "Chamber:"}
-                        </span>
-                        <span className="font-semibold text-ink">
-                          {receipt.chamber}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-xs text-muted block">
-                          {lang === "bn" ? "পছন্দের তারিখ:" : "Preferred Date:"}
-                        </span>
-                        <span className="font-semibold text-ink">
-                          {receipt.preferredDate}
-                        </span>
-                      </div>
-                    </>
-                  )}
+                  ))}
                 </div>
 
                 <div className="bg-slate-50 p-5 rounded-2xl border border-line space-y-2.5 text-sm">
@@ -400,7 +520,9 @@ export function Booking() {
                     <>
                       <div className="flex justify-between">
                         <span className="text-muted">
-                          {lang === "bn" ? "অ্যাডভান্স পেমেন্ট:" : "Advance Payment:"}
+                          {lang === "bn"
+                            ? "অ্যাডভান্স পেমেন্ট:"
+                            : "Advance Payment:"}
                         </span>
                         <span className="font-bold text-emerald-700">
                           {lang === "bn"
@@ -419,11 +541,13 @@ export function Booking() {
                     <>
                       <div className="flex justify-between">
                         <span className="text-muted">
-                          {lang === "bn" ? "পেমেন্ট মাধ্যম:" : "Payment Method:"}
+                          {lang === "bn"
+                            ? "পেমেন্ট মাধ্যম:"
+                            : "Payment Method:"}
                         </span>
                         <span className="font-bold text-ink">
                           {receipt.paymentMethod === "bkash"
-                            ? "bKash Personal (01759945057)"
+                            ? `bKash Personal (${BKASH_NUMBER})`
                             : lang === "bn"
                             ? "চেম্বারে ক্যাশ প্রদান"
                             : "Cash at Chamber"}
@@ -468,12 +592,14 @@ export function Booking() {
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 text-xs text-muted">
                   <div>
                     <p className="font-semibold text-ink">
-                      {lang === "bn" ? "যোগাযোগ ও সিরিয়াল:" : "Chamber Contact:"}
+                      {lang === "bn"
+                        ? "যোগাযোগ ও সিরিয়াল:"
+                        : "Chamber Contact:"}
                     </p>
-                    <p>01926-576245, 01601-874467</p>
+                    <p>01926-576245 · 01601874467</p>
                   </div>
                   <div className="text-center sm:text-right">
-                    <div className="w-36 border-b border-dashed border-ink/40 mb-1 mx-auto sm:ml-auto"></div>
+                    <div className="w-36 border-b border-dashed border-ink/40 mb-1 mx-auto sm:ml-auto" />
                     <p>
                       {lang === "bn"
                         ? "কর্তৃপক্ষের স্বাক্ষর (চেম্বার ভেরিফিকেশন)"
@@ -548,13 +674,18 @@ export function Booking() {
                     ? "বিশেষজ্ঞ গাইনোকোলজিস্ট — ডাঃ নূর জাহান (মুক্তি)"
                     : "Specialist Gynecologist — Dr. Nurjahan (Mukti)"}
                 </p>
+                <p className="text-xs font-mono text-amber-200 mt-2">
+                  {lang === "bn"
+                    ? `পরবর্তী সিরিয়াল নম্বর: ${nextSerialNo}`
+                    : `Next Serial No: ${nextSerialNo}`}
+                </p>
               </div>
 
               <form onSubmit={handleSubmit} className="p-6 sm:p-10 space-y-6">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
                   <div className="sm:col-span-2 space-y-2">
                     <label className="block text-xs font-semibold uppercase text-ink/70">
-                      {lang === "bn" ? "রোগীর নাম *" : "Patient Name *"}
+                      {lang === "bn" ? "1. রোগীর নাম *" : "1. Patient Name *"}
                     </label>
                     <div className="relative">
                       <User className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
@@ -576,13 +707,13 @@ export function Booking() {
 
                   <div className="space-y-2">
                     <label className="block text-xs font-semibold uppercase text-ink/70">
-                      {lang === "bn" ? "বয়স *" : "Age *"}
+                      {lang === "bn" ? "2. বয়স *" : "2. Age *"}
                     </label>
                     <input
                       type="text"
                       name="age"
                       required
-                      placeholder={lang === "bn" ? "যেমন: ২৫ বছর" : "e.g., 25"}
+                      placeholder={lang === "bn" ? "যেমন: ২৫" : "e.g., 25"}
                       value={formData.age}
                       onChange={handleChange}
                       className="w-full px-4 py-3 border border-line rounded-xl text-sm focus:outline-none focus:border-royal"
@@ -594,8 +725,8 @@ export function Booking() {
                   <div className="space-y-2">
                     <label className="block text-xs font-semibold uppercase text-ink/70">
                       {lang === "bn"
-                        ? "স্বামী / অভিভাবকের নাম *"
-                        : "Husband / Guardian Name *"}
+                        ? "3. স্বামী / অভিভাবকের নাম *"
+                        : "3. Husband / Guardian Name *"}
                     </label>
                     <div className="relative">
                       <HeartHandshake className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
@@ -619,7 +750,37 @@ export function Booking() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div className="space-y-2">
                     <label className="block text-xs font-semibold uppercase text-ink/70">
-                      {lang === "bn" ? "ঠিকানা *" : "Address *"}
+                      {activeTab === "project"
+                        ? lang === "bn"
+                          ? "4. মোবাইল নম্বর (WhatsApp) *"
+                          : "4. Mobile Number (WhatsApp) *"
+                        : lang === "bn"
+                        ? "3. মোবাইল নম্বর (WhatsApp) *"
+                        : "3. Mobile Number (WhatsApp) *"}
+                    </label>
+                    <div className="relative">
+                      <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
+                      <input
+                        type="tel"
+                        name="mobile"
+                        required
+                        placeholder="01601874467"
+                        value={formData.mobile}
+                        onChange={handleChange}
+                        className="w-full pl-10 pr-4 py-3 border border-line rounded-xl text-sm focus:outline-none focus:border-royal"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="block text-xs font-semibold uppercase text-ink/70">
+                      {activeTab === "project"
+                        ? lang === "bn"
+                          ? "5. ঠিকানা *"
+                          : "5. Address *"
+                        : lang === "bn"
+                        ? "4. ঠিকানা *"
+                        : "4. Address *"}
                     </label>
                     <div className="relative">
                       <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
@@ -636,34 +797,16 @@ export function Booking() {
                       />
                     </div>
                   </div>
-
-                  <div className="space-y-2">
-                    <label className="block text-xs font-semibold uppercase text-ink/70">
-                      {lang === "bn" ? "মোবাইল নম্বর *" : "Mobile Number *"}
-                    </label>
-                    <div className="relative">
-                      <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
-                      <input
-                        type="tel"
-                        name="mobile"
-                        required
-                        placeholder="017XXXXXXXX"
-                        value={formData.mobile}
-                        onChange={handleChange}
-                        className="w-full pl-10 pr-4 py-3 border border-line rounded-xl text-sm focus:outline-none focus:border-royal"
-                      />
-                    </div>
-                  </div>
                 </div>
 
-                {activeTab === "general" && (
+                {activeTab === "general" ? (
                   <>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                       <div className="space-y-2">
                         <label className="block text-xs font-semibold uppercase text-ink/70">
                           {lang === "bn"
-                            ? "চেম্বার নির্বাচন করুন *"
-                            : "Select Chamber *"}
+                            ? "5. চেম্বার নির্বাচন করুন *"
+                            : "5. Select Chamber *"}
                         </label>
                         <select
                           name="chamber"
@@ -686,8 +829,8 @@ export function Booking() {
                       <div className="space-y-2">
                         <label className="block text-xs font-semibold uppercase text-ink/70">
                           {lang === "bn"
-                            ? "পছন্দের তারিখ *"
-                            : "Preferred Date *"}
+                            ? "6. পছন্দের তারিখ *"
+                            : "6. Preferred Date *"}
                         </label>
                         <div className="relative">
                           <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
@@ -706,14 +849,12 @@ export function Booking() {
                     <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 leading-relaxed">
                       ✅{" "}
                       {lang === "bn"
-                        ? "সাধারণ চেম্বার সিরিয়ালের জন্য কোনো অ্যাডভান্স পেমেন্ট লাগবে না। সাবমিট করার পর আপনার সিরিয়াল রিসিপ্টটি ডাউনলোড করে চেম্বারে নিয়ে আসবেন।"
-                        : "No advance payment is required for general chamber appointments. After submitting, download your serial receipt and bring it to the chamber."}
+                        ? "সাধারণ চেম্বার সিরিয়ালের জন্য কোনো অ্যাডভান্স পেমেন্ট লাগবে না। সাবমিট করলে সিরিয়াল নম্বর (১, ২, ৩...) তৈরি হবে, ডাক্তারের WhatsApp-এ তথ্য যাবে এবং PDF রিসিপ্ট ডাউনলোড করতে পারবেন।"
+                        : "No advance payment is required for general chamber serials. Submitting generates a serial number (1, 2, 3...), opens Doctor WhatsApp, and lets you download a PDF receipt."}
                     </div>
                   </>
-                )}
-
-                {activeTab === "project" && (
-                  <>
+                ) : (
+                  <div className="space-y-5 rounded-2xl border border-pink-200 bg-pink-50/40 p-5">
                     <div className="space-y-2">
                       <label className="block text-xs font-semibold uppercase text-ink/70">
                         {lang === "bn"
@@ -729,46 +870,56 @@ export function Booking() {
                           className="w-full pl-10 pr-4 py-3 border border-line rounded-xl text-sm focus:outline-none focus:border-royal bg-white"
                         >
                           <option value="bkash">
-                            {lang === "bn"
-                              ? "বিকাশ পেমেন্ট (bKash Personal - ২,০০০ টাকা ফিক্সড অ্যাডভান্স)"
-                              : "bKash Payment (2,000 BDT Fixed Advance)"}
+                            bKash Payment (2,000 BDT Fixed Advance)
                           </option>
                           <option value="cash">
-                            {lang === "bn"
-                              ? "চেম্বারে সরাসরি ক্যাশ প্রদান"
-                              : "Cash at Chamber"}
+                            Cash at Chamber (2,000 BDT Advance)
                           </option>
                         </select>
                       </div>
                     </div>
 
                     {formData.paymentMethod === "bkash" && (
-                      <div className="p-5 bg-pink-50 border border-pink-200 rounded-2xl space-y-4">
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-bold text-pink-900 uppercase">
-                            {lang === "bn" ? "বিকাশ পার্সোনাল নম্বর" : "bKash Personal Number"}
-                          </span>
+                      <div className="space-y-4 rounded-2xl border border-pink-300 bg-white p-4">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <div>
+                            <p className="text-[0.7rem] font-bold uppercase tracking-wider text-pink-700">
+                              bKash Personal Number
+                            </p>
+                            <p className="text-lg font-mono font-bold text-ink">
+                              {BKASH_NUMBER}{" "}
+                              <span className="text-xs font-sans font-normal text-muted">
+                                (Send Money / Personal)
+                              </span>
+                            </p>
+                            <p className="text-xs text-muted mt-0.5">
+                              Send Money 2,000 BDT to the above number and enter
+                              your bKash Transaction ID (TrxID) below.
+                            </p>
+                          </div>
+
                           <button
                             type="button"
                             onClick={handleCopyNumber}
-                            className="inline-flex items-center gap-1.5 px-3 py-1 bg-pink-600 text-white rounded-lg text-xs font-bold hover:bg-pink-700 transition"
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-pink-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-pink-700 transition"
                           >
-                            {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                            {copied ? (lang === "bn" ? "কপি হয়েছে!" : "Copied!") : (lang === "bn" ? "নম্বর কপি করুন" : "Copy Number")}
+                            {copied ? (
+                              <>
+                                <Check className="h-3.5 w-3.5" />
+                                Copied
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="h-3.5 w-3.5" />
+                                Copy Number
+                              </>
+                            )}
                           </button>
                         </div>
-                        <p className="text-lg font-mono font-bold text-pink-700">
-                          01759945057 <span className="text-xs font-normal text-muted">(Send Money / Personal)</span>
-                        </p>
-                        <p className="text-xs text-pink-800">
-                          {lang === "bn"
-                            ? "উপরের নম্বরে ২,০০০ টাকা সেন্ড মানি করে নিচের বক্সে আপনার বিকাশ ট্রানজেকশন আইডি (TrxID) লিখুন।"
-                            : "Send Money 2,000 BDT to the above number and enter your bKash Transaction ID (TrxID) below."}
-                        </p>
 
-                        <div className="space-y-2">
+                        <div className="space-y-1.5">
                           <label className="block text-xs font-semibold uppercase text-ink/70">
-                            {lang === "bn" ? "বিকাশ ট্রানজেকশন আইডি (TrxID) *" : "bKash TrxID *"}
+                            bKash TrxID *
                           </label>
                           <div className="relative">
                             <Hash className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
@@ -779,36 +930,47 @@ export function Booking() {
                               placeholder="যেমন: 9J74H2K9L1"
                               value={formData.trxId}
                               onChange={handleChange}
-                              className="w-full pl-10 pr-4 py-3 border border-pink-300 bg-white rounded-xl text-sm font-mono uppercase focus:outline-none focus:border-pink-600"
+                              className="w-full pl-10 pr-4 py-3 border border-line rounded-xl text-sm uppercase focus:outline-none focus:border-royal"
                             />
                           </div>
                         </div>
                       </div>
                     )}
-                  </>
+                  </div>
                 )}
+
+                <div className="space-y-2">
+                  <label className="block text-xs font-semibold uppercase text-ink/70">
+                    {lang === "bn"
+                      ? "সমস্যা / নোট (ঐচ্ছিক)"
+                      : "Health Concern / Note (Optional)"}
+                  </label>
+                  <textarea
+                    name="problem"
+                    rows={3}
+                    placeholder={
+                      lang === "bn"
+                        ? "সংক্ষেপে সমস্যা বা বিশেষ কোনো তথ্য থাকলে লিখুন..."
+                        : "Briefly describe your concern or notes..."
+                    }
+                    value={formData.problem}
+                    onChange={handleChange}
+                    className="w-full px-4 py-3 border border-line rounded-xl text-sm focus:outline-none focus:border-royal"
+                  />
+                </div>
 
                 <button
                   type="submit"
                   disabled={loading}
-                  className={`w-full py-4 rounded-2xl text-white font-bold flex items-center justify-center gap-2 shadow-lg transition-all ${
-                    activeTab === "project"
-                      ? "bg-royal hover:bg-royal/90 shadow-royal/25"
-                      : "bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/25"
-                  }`}
+                  className="btn btn-primary w-full py-3.5 text-sm font-semibold shadow-lg disabled:opacity-60"
                 >
-                  <Send className="h-4 w-4" />
                   {loading
                     ? lang === "bn"
-                      ? "প্রক্রিয়াধীন রয়েছে..."
-                      : "Processing..."
-                    : activeTab === "project"
-                    ? lang === "bn"
-                      ? "নরমাল ডেলিভারি প্রজেক্ট বুকিং নিশ্চিত করুন"
-                      : "Confirm Normal Delivery Project Booking"
+                      ? "সিরিয়াল তৈরি হচ্ছে..."
+                      : "Generating Serial..."
                     : lang === "bn"
-                    ? "চেম্বার সিরিয়াল বুকিং নিশ্চিত করুন"
-                    : "Confirm Chamber Appointment"}
+                    ? `সিরিয়াল বুক করুন (#${nextSerialNo})`
+                    : `Confirm Serial (#${nextSerialNo})`}
                 </button>
               </form>
             </div>

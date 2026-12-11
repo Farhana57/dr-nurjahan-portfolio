@@ -9,6 +9,8 @@ import {
 import { CONTACT, mapHref, useLang } from "../i18n";
 import { Reveal, SectionHeading } from "./ui";
 
+const SERIAL_CALL_HREF = "tel:+8801926576245";
+
 function MapArtwork({ variant }: { variant: number }) {
   return (
     <svg
@@ -105,7 +107,7 @@ export function Chambers() {
           />
           <Reveal delay={0.15}>
             <a
-              href={CONTACT.phoneHref}
+              href={CONTACT.phoneHref || SERIAL_CALL_HREF}
               className="btn btn-outline bg-white/80"
             >
               <Phone aria-hidden="true" />
@@ -219,7 +221,7 @@ export function Chambers() {
                       {t.chambers.directionsLabel}
                     </a>
                     <a
-                      href={`tel:${card.phone}`}
+                      href={SERIAL_CALL_HREF}
                       className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2.5 text-[0.72rem] font-semibold text-royal transition hover:border-royal/40 hover:bg-mist"
                     >
                       <Phone className="h-3.5 w-3.5" aria-hidden="true" />
@@ -246,7 +248,7 @@ export function Chambers() {
               {t.chambers.footerNote}
             </p>
             <a
-              href={CONTACT.phoneHref}
+              href={CONTACT.phoneHref || SERIAL_CALL_HREF}
               className="btn btn-primary shrink-0"
             >
               <Phone aria-hidden="true" />

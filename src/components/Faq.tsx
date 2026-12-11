@@ -1,18 +1,26 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { MessageCircle, Phone, Plus } from "lucide-react";
-import { CONTACT, useLang, whatsappHref } from "../i18n";
+import { useLang } from "../i18n";
 import { Reveal, SectionHeading } from "./ui";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+const SERIAL_CALL_DISPLAY = "01926-576245";
+const SERIAL_CALL_HREF = "tel:+8801926576245";
+const WHATSAPP_DISPLAY = "01601874467";
+const WHATSAPP_NUMBER = "8801601874467";
 
 export function Faq() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   const toggle = (index: number) => {
     setOpenIndex((current) => (current === index ? null : index));
   };
+
+  const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+    t.floating.whatsappMessage
+  )}`;
 
   return (
     <section id="faq" className="relative bg-white py-20 lg:py-28">
@@ -26,30 +34,45 @@ export function Faq() {
 
           <Reveal delay={0.15}>
             <div className="mt-9 overflow-hidden rounded-2xl border border-line bg-mist/70">
-              <div className="border-b border-line px-5 py-4">
+              <div className="border-b border-line px-5 py-4 space-y-2.5">
                 <p className="text-[0.82rem] font-semibold text-ink">
                   {t.faq.footerText}
                 </p>
                 <a
-                  href={CONTACT.phoneHref}
-                  className="mt-2 inline-flex items-center gap-2 font-display text-[1.25rem] text-royal transition hover:text-royal-600"
+                  href={SERIAL_CALL_HREF}
+                  className="inline-flex items-center gap-2 font-display text-[1.25rem] text-royal transition hover:text-royal-600"
                 >
                   <Phone className="h-4 w-4" aria-hidden="true" />
-                  {CONTACT.phoneDisplay}
+                  <span>{SERIAL_CALL_DISPLAY}</span>
                 </a>
+                <div>
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 text-[0.84rem] font-semibold text-emerald-700 transition hover:text-emerald-800"
+                  >
+                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                    <span>
+                      {lang === "bn"
+                        ? `WhatsApp: ${WHATSAPP_DISPLAY}`
+                        : `WhatsApp: ${WHATSAPP_DISPLAY}`}
+                    </span>
+                  </a>
+                </div>
               </div>
               <div className="flex items-center justify-between gap-3 px-5 py-3.5">
                 <span className="text-[0.6rem] font-medium uppercase tracking-[0.14em] text-muted">
                   {t.topbar.hours}
                 </span>
                 <a
-                  href={whatsappHref(t.floating.whatsappMessage)}
+                  href={whatsappUrl}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-1.5 text-[0.7rem] font-semibold text-royal transition hover:text-royal-600"
                 >
                   <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                  {t.floating.whatsapp}
+                  <span>{WHATSAPP_DISPLAY}</span>
                 </a>
               </div>
             </div>

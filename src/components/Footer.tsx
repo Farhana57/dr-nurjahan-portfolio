@@ -1,19 +1,27 @@
 import {
   ArrowUpRight,
   Clock,
+  Facebook,
   Mail,
   MapPin,
   MessageCircle,
   Phone,
   ShieldAlert,
 } from "lucide-react";
-import { CONTACT, useLang, whatsappHref } from "../i18n";
+import { CONTACT, useLang } from "../i18n";
 import { LangSwitch } from "./Header";
 import { Monogram } from "./ui";
 
 export function Footer() {
   const { t } = useLang();
   const year = new Date().getFullYear();
+
+  const serialNumber = "01926-576245";
+  const serialHref = "tel:+8801926576245";
+  const whatsappNumber = "01601874467";
+  const whatsappUrl = `https://wa.me/8801601874467?text=${encodeURIComponent(
+    t.floating.whatsappMessage
+  )}`;
 
   const links = [
     { id: "home", label: t.nav.home },
@@ -95,22 +103,33 @@ export function Footer() {
             <ul className="mt-5 space-y-4 text-[0.76rem] text-white/55">
               <li>
                 <a
-                  href={CONTACT.phoneHref}
+                  href={serialHref}
                   className="flex items-start gap-2.5 transition hover:text-white"
                 >
                   <Phone className="mt-0.5 h-3.5 w-3.5 shrink-0 text-royal-300" aria-hidden="true" />
-                  {CONTACT.phoneDisplay}
+                  <span>{serialNumber}</span>
                 </a>
               </li>
               <li>
                 <a
-                  href={whatsappHref(t.floating.whatsappMessage)}
+                  href={whatsappUrl}
                   target="_blank"
                   rel="noreferrer"
                   className="flex items-start gap-2.5 transition hover:text-white"
                 >
                   <MessageCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-royal-300" aria-hidden="true" />
-                  {t.floating.whatsappLabel}
+                  <span>WhatsApp: {whatsappNumber}</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://www.facebook.com/share/1AGt6Xgbd7/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-start gap-2.5 transition hover:text-white"
+                >
+                  <Facebook className="mt-0.5 h-3.5 w-3.5 shrink-0 text-royal-300" aria-hidden="true" />
+                  <span>ডাঃ নুরজাহান মুক্তি</span>
                 </a>
               </li>
               <li>
@@ -119,27 +138,29 @@ export function Footer() {
                   className="flex items-start gap-2.5 break-all transition hover:text-white"
                 >
                   <Mail className="mt-0.5 h-3.5 w-3.5 shrink-0 text-royal-300" aria-hidden="true" />
-                  {CONTACT.email}
+                  <span>{CONTACT.email}</span>
                 </a>
               </li>
               <li className="flex items-start gap-2.5 leading-relaxed">
                 <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-royal-300" aria-hidden="true" />
-                {t.chambers.cards[0]?.address}
+                <span>{t.chambers.cards[0]?.address}</span>
               </li>
             </ul>
           </div>
 
           <div>
             <h3 className="text-[0.58rem] font-semibold uppercase tracking-[0.22em] text-white/35">
-              {t.footer.hoursTitle}
+              Serial & WhatsApp
             </h3>
             <div className="mt-5 space-y-1.5 text-[0.78rem] text-white/60">
-              {t.footer.hoursLines.map((line) => (
-                <p key={line} className="flex items-center gap-2">
-                  <Clock className="h-3.5 w-3.5 shrink-0 text-royal-300" aria-hidden="true" />
-                  {line}
-                </p>
-              ))}
+              <p className="flex items-center gap-2">
+                <Clock className="h-3.5 w-3.5 shrink-0 text-royal-300" aria-hidden="true" />
+                <span>Serial: {serialNumber}</span>
+              </p>
+              <p className="flex items-center gap-2">
+                <Clock className="h-3.5 w-3.5 shrink-0 text-royal-300" aria-hidden="true" />
+                <span>WhatsApp: {whatsappNumber}</span>
+              </p>
               <p className="pl-[1.4rem] text-[0.68rem] text-white/30">
                 {t.footer.closed}
               </p>
@@ -148,7 +169,7 @@ export function Footer() {
             <div className="mt-6 rounded-xl border border-white/10 bg-white/[0.04] p-3.5">
               <p className="flex items-start gap-2 text-[0.66rem] leading-relaxed text-white/45">
                 <ShieldAlert className="mt-px h-3.5 w-3.5 shrink-0 text-royal-300/80" aria-hidden="true" />
-                {t.footer.emergency}
+                <span>{t.footer.emergency}</span>
               </p>
             </div>
           </div>
@@ -165,25 +186,41 @@ export function Footer() {
             </div>
           </div>
 
-          {/* UpToTechSyl Developer Credit & Professional Info */}
+          {/* UpToTechSyl Developer Credit & Links */}
           <div className="mt-4 pt-4 border-t border-white/5 flex flex-col md:flex-row md:items-center md:justify-between gap-3 text-[0.7rem] text-white/60">
-            <div>
-              Developed by <span className="font-semibold text-royal-300">Farhana Khatun</span> | Executive Officer (HR) & Full-Stack MERN Developer at <span className="font-semibold text-royal-300">UpToTechSyl</span>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span>
+                Developed by{" "}
+                <a
+                  href="https://farhanacom.vercel.app/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-semibold text-royal-300 hover:underline transition"
+                >
+                  Farhana Khatun
+                </a>
+              </span>
+              <span className="text-white/30">|</span>
+              <span>
+                Powered by{" "}
+                <a
+                  href="https://uptotechsyl.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-semibold text-royal-300 hover:underline transition"
+                >
+                  UptoTechSyl
+                </a>
+              </span>
             </div>
+
             <div className="flex flex-wrap items-center gap-4 text-[0.68rem]">
-              <a 
-                href="mailto:farhanakhatun22@gmail.com" 
+              <a
+                href="mailto:contact@uptotechsyl.com"
                 className="hover:text-white transition-colors flex items-center gap-1.5"
               >
-                <Mail className="h-3 w-3 text-royal-300" /> farhanakhatun22@gmail.com
-              </a>
-              <a 
-                href="https://wa.me/8801759945057" 
-                target="_blank" 
-                rel="noreferrer"
-                className="hover:text-white transition-colors flex items-center gap-1.5"
-              >
-                <MessageCircle className="h-3 w-3 text-royal-300" /> WhatsApp: 01759945057
+                <Mail className="h-3 w-3 text-royal-300" />
+                Email: contact@uptotechsyl.com
               </a>
             </div>
           </div>
