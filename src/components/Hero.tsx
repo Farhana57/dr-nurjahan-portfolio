@@ -30,22 +30,22 @@ export function Hero() {
   return (
     <section
       id="home"
-      className="relative isolate overflow-hidden bg-white pb-16 pt-10 sm:pt-14 lg:pb-24 lg:pt-16"
+      className="relative isolate overflow-hidden bg-gradient-to-b from-blue-50/55 via-white to-white pb-16 pt-10 sm:pt-14 lg:pb-24 lg:pt-16"
     >
       <div
         className="pointer-events-none absolute inset-0 -z-10 bg-grid opacity-70 [mask-image:radial-gradient(ellipse_at_75%_20%,black,transparent_62%)]"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute -right-40 -top-32 -z-10 h-[520px] w-[520px] rounded-full bg-royal/[0.07] blur-[100px]"
+        className="pointer-events-none absolute -right-40 -top-32 -z-10 h-[520px] w-[520px] rounded-full bg-blue-300/20 blur-[110px]"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute -bottom-40 left-1/4 -z-10 h-[380px] w-[380px] rounded-full bg-royal-100/60 blur-[110px]"
+        className="pointer-events-none absolute -bottom-40 left-1/4 -z-10 h-[380px] w-[380px] rounded-full bg-sky-200/30 blur-[110px]"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute left-0 top-0 -z-10 h-full w-px bg-gradient-to-b from-transparent via-line to-transparent lg:left-8"
+        className="pointer-events-none absolute left-0 top-0 -z-10 h-full w-px bg-gradient-to-b from-transparent via-blue-200 to-transparent lg:left-8"
         aria-hidden="true"
       />
 
@@ -61,10 +61,10 @@ export function Hero() {
             className="flex flex-wrap items-center gap-x-4 gap-y-3"
           >
             <span className="eyebrow">{t.hero.eyebrow}</span>
-            <span className="inline-flex items-center gap-2 rounded-full border border-royal/15 bg-mist/80 px-3 py-1.5 text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-royal">
-              <span className="relative flex h-1.5 w-1.5">
+            <span className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white/95 px-3.5 py-1.5 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-blue-950 shadow-[0_8px_20px_-8px_rgba(23,37,84,0.18)]">
+              <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
               </span>
               {t.topbar.note}
             </span>
@@ -72,11 +72,11 @@ export function Hero() {
 
           <motion.h1
             variants={item}
-            className="display-hero hero-title mt-6 text-[clamp(2.9rem,6.3vw,4.85rem)] text-ink"
+            className="display-hero hero-title mt-6 text-[clamp(2.9rem,6.3vw,4.85rem)] text-blue-950"
           >
             <span className="block">{t.hero.titleA}</span>
             <span
-              className={`block text-royal ${lang === "bn" ? "" : "italic"}`}
+              className={`block text-blue-800 ${lang === "bn" ? "" : "italic"}`}
             >
               {t.hero.titleB}
             </span>
@@ -85,7 +85,7 @@ export function Hero() {
 
           <motion.p
             variants={item}
-            className="mt-7 max-w-[34rem] text-[0.94rem] leading-[1.9] text-muted sm:text-[0.98rem]"
+            className="mt-7 max-w-[35rem] text-[0.98rem] leading-[1.9] text-slate-700 sm:text-[1.04rem]"
           >
             {t.hero.description}
           </motion.p>
@@ -94,13 +94,19 @@ export function Hero() {
             variants={item}
             className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center"
           >
-            <a href="#book" className="btn btn-primary w-full sm:w-auto">
-              <CalendarPlus aria-hidden="true" />
+            <a
+              href="#book"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-blue-900 px-6 py-3.5 text-xs font-semibold text-white shadow-[0_14px_30px_-8px_rgba(30,58,138,0.55)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-blue-950 hover:shadow-[0_20px_38px_-8px_rgba(23,37,84,0.65)] sm:w-auto"
+            >
+              <CalendarPlus className="h-4 w-4" aria-hidden="true" />
               {t.hero.primaryCta}
             </a>
-            <a href="#chambers" className="btn btn-outline w-full sm:w-auto">
+            <a
+              href="#chambers"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-blue-200 bg-white px-6 py-3.5 text-xs font-semibold text-blue-950 shadow-[0_10px_24px_-8px_rgba(23,37,84,0.18)] transition-all duration-300 hover:-translate-y-0.5 hover:border-blue-900 hover:bg-blue-900 hover:text-white hover:shadow-[0_16px_32px_-8px_rgba(30,58,138,0.45)] sm:w-auto"
+            >
               {t.hero.secondaryCta}
-              <ArrowUpRight aria-hidden="true" />
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </a>
           </motion.div>
 
@@ -111,9 +117,9 @@ export function Hero() {
             {t.hero.assurances.map((line) => (
               <li
                 key={line}
-                className="flex items-center gap-2 text-[0.75rem] font-medium text-muted"
+                className="flex items-center gap-2 text-[0.8rem] font-medium text-slate-700"
               >
-                <span className="grid h-5 w-5 place-items-center rounded-full bg-royal/10 text-royal">
+                <span className="grid h-5 w-5 place-items-center rounded-full bg-blue-900/10 text-blue-900">
                   <Check className="h-3 w-3" aria-hidden="true" />
                 </span>
                 {line}
@@ -123,15 +129,21 @@ export function Hero() {
 
           <motion.div
             variants={item}
-            className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-line pt-6 text-[0.68rem] font-medium text-muted"
+            className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-blue-100 pt-6 text-[0.75rem] font-medium text-slate-600"
           >
             <span className="flex items-center gap-1.5">
-              <MapPin className="h-3.5 w-3.5 text-royal" aria-hidden="true" />
+              <MapPin className="h-3.5 w-3.5 text-blue-800" aria-hidden="true" />
               {t.hero.experienceSub}
             </span>
-            <span className="h-1 w-1 rounded-full bg-royal/30" aria-hidden="true" />
+            <span
+              className="h-1 w-1 rounded-full bg-blue-900/30"
+              aria-hidden="true"
+            />
             <span className="flex items-center gap-1.5">
-              <Languages className="h-3.5 w-3.5 text-royal" aria-hidden="true" />
+              <Languages
+                className="h-3.5 w-3.5 text-blue-800"
+                aria-hidden="true"
+              />
               বাংলা · English
             </span>
           </motion.div>
@@ -144,15 +156,15 @@ export function Hero() {
           className="relative mx-auto w-full max-w-[410px] lg:mr-2 lg:max-w-[440px]"
         >
           <div
-            className="absolute -inset-3 rounded-t-[999px] rounded-b-[46px] border border-royal/20"
+            className="absolute -inset-3 rounded-t-[999px] rounded-b-[46px] border border-blue-900/20"
             aria-hidden="true"
           />
           <div
-            className="absolute -inset-7 rounded-t-[999px] rounded-b-[56px] bg-gradient-to-b from-royal/[0.08] via-transparent to-royal/[0.03] blur-2xl"
+            className="absolute -inset-7 rounded-t-[999px] rounded-b-[56px] bg-gradient-to-b from-blue-900/[0.1] via-transparent to-sky-400/[0.06] blur-2xl"
             aria-hidden="true"
           />
 
-          <div className="group relative overflow-hidden rounded-t-[999px] rounded-b-[38px] bg-mist shadow-lift">
+          <div className="group relative overflow-hidden rounded-t-[999px] rounded-b-[38px] bg-blue-50 shadow-[0_24px_60px_-15px_rgba(23,37,84,0.35)] transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_32px_72px_-15px_rgba(23,37,84,0.48)]">
             <div className="aspect-[4/5] overflow-hidden">
               <motion.img
                 src={portrait}
@@ -169,45 +181,49 @@ export function Hero() {
             </div>
 
             <div
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-ink/60 via-ink/15 to-transparent"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-blue-950/75 via-blue-950/20 to-transparent"
               aria-hidden="true"
             />
 
-            <div className="absolute inset-x-4 bottom-4 rounded-2xl border border-white/40 bg-white/90 px-4 py-3.5 backdrop-blur-md transition-transform duration-500 group-hover:-translate-y-1 sm:inset-x-5 sm:bottom-5">
-              <div className="flex items-center gap-2 text-[0.58rem] font-semibold uppercase tracking-[0.18em] text-royal">
+            <div className="absolute inset-x-4 bottom-4 rounded-2xl border border-white/60 bg-white/95 px-4 py-3.5 shadow-[0_12px_30px_-8px_rgba(23,37,84,0.25)] backdrop-blur-md transition-transform duration-500 group-hover:-translate-y-1 sm:inset-x-5 sm:bottom-5">
+              <div className="flex items-center gap-2 text-[0.6rem] font-semibold uppercase tracking-[0.18em] text-blue-800">
                 <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 {t.hero.badge}
               </div>
-              <p className="mt-1.5 font-display text-[1.35rem] leading-tight text-ink">
-                Dr. Nurjahan (Mukti)
+              <p className="mt-1.5 font-display text-[1.4rem] leading-tight text-blue-950">
+                {lang === "bn"
+                  ? "ডাঃ নূরজাহান (মুক্তি)"
+                  : "Dr. Nurjahan (Mukti)"}
               </p>
-              <p className="mt-0.5 text-[0.68rem] leading-relaxed text-muted">
+              <p className="mt-0.5 text-[0.72rem] leading-relaxed text-slate-600">
                 {t.hero.role}
               </p>
             </div>
           </div>
 
-          <div className="float-soft absolute -right-3 top-16 hidden w-[9.5rem] rounded-2xl border border-line bg-white/95 p-4 text-center shadow-soft backdrop-blur sm:block lg:-right-7">
-            <span className="mx-auto grid h-9 w-9 place-items-center rounded-full bg-mist text-royal">
+          <div className="float-soft absolute -right-3 top-16 hidden w-[9.8rem] rounded-2xl border border-blue-200/80 bg-white/95 p-4 text-center shadow-[0_16px_38px_-12px_rgba(23,37,84,0.22)] backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:border-blue-300 sm:block lg:-right-7">
+            <span className="mx-auto grid h-9 w-9 place-items-center rounded-full bg-blue-900/10 text-blue-900">
               <BadgeCheck className="h-4 w-4" aria-hidden="true" />
             </span>
-            <span className="mt-2 block font-display text-[2rem] leading-none text-ink">
+            <span className="mt-2 block font-display text-[2rem] leading-none text-blue-950">
               {t.hero.experienceValue}
             </span>
-            <span className="mt-1 block text-[0.59rem] font-semibold uppercase leading-snug tracking-[0.12em] text-muted">
+            <span className="mt-1 block text-[0.62rem] font-semibold uppercase leading-snug tracking-[0.12em] text-slate-600">
               {t.hero.experienceLabel}
             </span>
           </div>
 
-          <div className="absolute -left-3 bottom-28 hidden w-[12.5rem] rounded-2xl border border-line bg-white/95 p-4 shadow-soft backdrop-blur-md sm:block lg:-left-8">
-            <div className="flex items-center gap-2 text-[0.56rem] font-semibold uppercase tracking-[0.16em] text-royal">
+          <div className="absolute -left-3 bottom-28 hidden w-[12.8rem] rounded-2xl border border-blue-200/80 bg-white/95 p-4 shadow-[0_16px_38px_-12px_rgba(23,37,84,0.22)] backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-blue-300 sm:block lg:-left-8">
+            <div className="flex items-center gap-2 text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-blue-800">
               <Clock className="h-3.5 w-3.5" aria-hidden="true" />
               {t.hero.cardLabel}
             </div>
-            <p className="mt-2 font-display text-[1.35rem] leading-none text-ink">
+            <p className="mt-2 font-display text-[1.4rem] leading-none text-blue-950">
               {t.hero.cardHours}
             </p>
-            <p className="mt-1.5 text-[0.65rem] text-muted">{t.hero.cardDays}</p>
+            <p className="mt-1.5 text-[0.7rem] text-slate-600">
+              {t.hero.cardDays}
+            </p>
           </div>
         </motion.div>
       </div>
