@@ -63,7 +63,8 @@
 
   button,
   a {
-    -webkit-tap-highlight-color: transparent;
+    -webkit-tap-highlight-color: rgba(30, 58, 138, 0.14);
+    touch-action: manipulation;
   }
 
   input[type="date"] {
@@ -78,7 +79,7 @@
 
 @layer components {
   .shell {
-    @apply mx-auto w-full max-w-[1180px] px-5 sm:px-8;
+    @apply mx-auto w-full max-w-[1180px] px-4 sm:px-8;
   }
 
   .eyebrow {
@@ -95,7 +96,7 @@
   }
 
   .btn {
-    @apply inline-flex items-center justify-center gap-2.5 rounded-full px-6 py-3.5 text-[0.82rem] font-semibold tracking-[0.005em] transition-all duration-300;
+    @apply inline-flex items-center justify-center gap-2.5 rounded-full px-6 py-3.5 text-[0.82rem] font-semibold tracking-[0.005em] transition-all duration-300 active:scale-[0.98];
   }
 
   .btn svg {
@@ -107,22 +108,23 @@
     box-shadow: 0 20px 40px -24px rgba(10, 25, 47, 0.95);
   }
 
-  .btn-primary:hover {
+  .btn-primary:hover,
+  .btn-primary:active {
     @apply bg-royal;
     transform: translateY(-1px);
     box-shadow: 0 26px 46px -22px rgba(30, 58, 138, 0.65);
   }
 
   .btn-outline {
-    @apply border border-royal/25 bg-white text-royal hover:border-royal/60 hover:bg-mist;
+    @apply border border-royal/25 bg-white text-royal hover:border-royal/60 hover:bg-mist active:border-royal/60 active:bg-mist;
   }
 
   .btn-dark {
-    @apply border border-white/25 text-white hover:border-white/60 hover:bg-white/10;
+    @apply border border-white/25 text-white hover:border-white/60 hover:bg-white/10 active:border-white/60 active:bg-white/10;
   }
 
   .btn-light {
-    @apply bg-white text-ink hover:bg-royal-100;
+    @apply bg-white text-ink hover:bg-royal-100 active:bg-royal-100;
   }
 
   .label {
@@ -138,7 +140,7 @@
   }
 
   .card-line {
-    @apply rounded-[26px] border border-line bg-white;
+    @apply rounded-[26px] border border-line bg-white transition-all duration-300 active:scale-[0.99];
   }
 
   .display-hero {
@@ -183,7 +185,6 @@
   font-size: clamp(2.35rem, 5.1vw, 3.95rem);
 }
 
-/* Bengali does not benefit from the wide Latin-style letter spacing. */
 .lang-bn [class*="tracking-["] {
   letter-spacing: 0.07em;
 }
@@ -266,16 +267,44 @@
   display: none;
 }
 
+/* Mobile & Touch screens: clear tap feedback without relying on mouse hover */
+@media (hover: none) {
+  article.group:active,
+  .group:active {
+    transform: translateY(-2px);
+    border-color: rgb(147 197 253 / 0.9);
+  }
+
+  .group:active [class*="scale-x-0"] {
+    transform: scaleX(1);
+  }
+
+  a:active,
+  button:active {
+    transform: scale(0.985);
+  }
+}
+
+@media (max-width: 639px) {
+  section {
+    overflow-x: clip;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
-  .map-pulse::after {
+  .map-pulse::after,
+  .float-soft {
     animation: none;
   }
 
-  .float-soft {
-    animation: none;
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }
