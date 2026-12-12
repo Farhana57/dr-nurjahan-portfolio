@@ -2,6 +2,10 @@ import { Quote, Star } from "lucide-react";
 import { useLang } from "../i18n";
 import { Reveal, SectionHeading } from "./ui";
 
+interface TestimonialsProps {
+  onOpenStories?: () => void;
+}
+
 const TESTIMONIALS = [
   {
     nameBn: "সাবিনা ইয়াসমিন",
@@ -35,8 +39,15 @@ const TESTIMONIALS = [
   },
 ];
 
-export function Testimonials() {
+export function Testimonials({ onOpenStories }: TestimonialsProps) {
   const { lang } = useLang();
+
+  const handleBookClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!onOpenStories) return;
+    e.preventDefault();
+    onOpenStories();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
     <section
@@ -122,7 +133,8 @@ export function Testimonials() {
                 : "Need a consultation or serial? Reach out directly or book an appointment online."}
             </p>
             <a
-              href="#book"
+              href="#stories"
+              onClick={handleBookClick}
               className="inline-flex shrink-0 items-center justify-center rounded-full bg-blue-900 px-6 py-3 text-xs font-semibold text-white shadow-[0_12px_26px_-8px_rgba(30,58,138,0.5)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-blue-950 hover:shadow-[0_18px_34px_-8px_rgba(23,37,84,0.65)]"
             >
               {lang === "bn" ? "অ্যাপয়েন্টমেন্ট নিন" : "Book Appointment"}
