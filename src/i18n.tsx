@@ -71,11 +71,11 @@ export function useLang() {
 }
 
 export const CONTACT = {
-  phoneDisplay: "+8801601-878867",
-  phoneHref: "tel:+8801601-878867",
+  phoneDisplay: "01926-576245",
+  phoneHref: "tel:+8801926576245",
   email: "appointments@drnurjahan.com",
   emailHref: "mailto:appointments@drnurjahan.com",
-  whatsapp: "https://wa.me/8801601-878867",
+  whatsapp: "https://wa.me/8801601874467",
 } as const;
 
 export function mapHref(query: string) {
