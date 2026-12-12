@@ -22,6 +22,7 @@ export function Footer() {
   const whatsappUrl = `https://wa.me/8801601874467?text=${encodeURIComponent(
     t.floating.whatsappMessage
   )}`;
+  const doctorEmail = "nurjahanmukti67@gmail.com";
 
   const links = [
     { id: "home", label: t.nav.home },
@@ -130,6 +131,15 @@ export function Footer() {
                 >
                   <Facebook className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-300" aria-hidden="true" />
                   <span>ডাঃ নুরজাহান মুক্তি</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={`mailto:${doctorEmail}`}
+                  className="flex items-start gap-2.5 break-all transition hover:text-white"
+                >
+                  <Mail className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-300" aria-hidden="true" />
+                  <span>{doctorEmail}</span>
                 </a>
               </li>
               <li>
