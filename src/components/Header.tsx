@@ -8,7 +8,7 @@ import {
   Phone,
   X,
 } from "lucide-react";
-import { useLang, type Lang } from "../i18n";
+import { CONTACT, useLang, type Lang } from "../i18n";
 import { Monogram } from "./ui";
 
 export function LangSwitch({
@@ -29,9 +29,9 @@ export function LangSwitch({
     <div
       role="group"
       aria-label={t.language.label}
-      className={`inline-flex items-center rounded-full border p-1 ${
+      className={`inline-flex shrink-0 items-center rounded-full border p-0.5 ${
         tone === "dark"
-          ? "border-white/20 bg-white/[0.08]"
+          ? "border-white/20 bg-white/10"
           : "border-sky-200 bg-sky-100/90"
       }`}
     >
@@ -44,10 +44,10 @@ export function LangSwitch({
             onClick={() => handle(code)}
             aria-pressed={active}
             title={code === "en" ? "English" : "বাংলা"}
-            className={`rounded-full px-3 py-1 text-[0.68rem] font-semibold transition-all duration-300 ${
+            className={`rounded-full px-2.5 py-1 text-[0.65rem] font-semibold transition-all duration-300 ${
               active
-                ? "bg-white text-slate-950 shadow"
-                : "text-white/60 hover:text-white"
+                ? "bg-white text-blue-950 shadow"
+                : "text-blue-100/80 hover:text-white"
             }`}
           >
             {code === "en" ? "EN" : "বাংলা"}
@@ -70,18 +70,20 @@ function BrandLink({
     <a
       href="#home"
       onClick={onClick}
-      className="flex items-center gap-3"
+      className="flex min-w-0 items-center gap-2.5"
       aria-label={`${t.brand.name} ${t.brand.alias} — home`}
     >
-      <Monogram tone={tone} />
-      <span className="leading-none">
-        <span className="block font-display text-[1.25rem] tracking-[-0.01em] sm:text-[1.35rem] text-white">
+      <div className="scale-90 origin-left">
+        <Monogram tone={tone} />
+      </div>
+      <span className="min-w-0 leading-none">
+        <span className="block truncate font-display text-[1.05rem] tracking-[-0.01em] text-white sm:text-[1.25rem]">
           {t.brand.name}{" "}
-          <span className="hidden sm:inline text-white/50">
+          <span className="hidden text-sm text-blue-200/75 sm:inline">
             {t.brand.alias}
           </span>
         </span>
-        <span className="mt-1.5 block text-[0.5rem] font-semibold uppercase tracking-[0.24em] text-white/40">
+        <span className="mt-1 block truncate text-[0.46rem] font-semibold uppercase tracking-[0.18em] text-blue-200/70 sm:text-[0.52rem] sm:tracking-[0.22em]">
           {t.brand.tagline}
         </span>
       </span>
@@ -101,11 +103,10 @@ export function Header({ currentView = "home", onNavigate }: HeaderProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
 
   const topPhones = [
-    { display: "01926-576245", href: "tel:+8801926576245" },
-    { display: "01601874467", href: "tel:+8801601874467" },
+    { display: CONTACT.phoneDisplay, href: CONTACT.phoneHref, mobileOnlyFirst: true },
+    { display: "01601874467", href: "tel:+8801601874467", mobileOnlyFirst: false },
   ];
 
-  // মেনু আইটেমগুলোতে action বা section id যুক্ত করা হলো
   const navItems = [
     { id: "home", label: t.nav.home, type: "section", target: "home" },
     { id: "about", label: t.nav.about, type: "section", target: "about" },
@@ -138,45 +139,49 @@ export function Header({ currentView = "home", onNavigate }: HeaderProps) {
     };
   }, [open]);
 
-  const handleItemClick = (item: typeof navItems[0]) => {
+  const handleItemClick = (item: (typeof navItems)[0]) => {
     setOpen(false);
     if (item.type === "page") {
       onNavigate?.("success");
-    } else {
-      if (currentView !== "home") {
-        onNavigate?.("home");
-        setTimeout(() => {
-          const el = document.getElementById(item.target);
-          if (el) el.scrollIntoView({ behavior: "smooth" });
-        }, 150);
-      } else {
+    } else if (currentView !== "home") {
+      onNavigate?.("home");
+      setTimeout(() => {
         const el = document.getElementById(item.target);
         if (el) el.scrollIntoView({ behavior: "smooth" });
-      }
+      }, 150);
+    } else {
+      const el = document.getElementById(item.target);
+      if (el) el.scrollIntoView({ behavior: "smooth" });
     }
   };
 
   return (
     <>
-      <div className="bg-[#070B19] text-white/85">
-        <div className="shell flex h-9 items-center justify-between gap-4 text-[0.6rem] font-medium uppercase tracking-[0.16em]">
+      {/* Top Utility Bar */}
+      <div className="bg-blue-950 text-blue-100">
+        <div className="shell flex h-9 items-center justify-between gap-2 text-[0.58rem] font-medium uppercase tracking-[0.12em] sm:gap-4 sm:text-[0.6rem] sm:tracking-[0.16em]">
           <span className="hidden items-center gap-1.5 sm:flex">
-            <MapPin className="h-3 w-3 text-sky-400" aria-hidden="true" />
+            <MapPin className="h-3 w-3 text-sky-300" aria-hidden="true" />
             {t.topbar.location}
           </span>
-          <span className="flex items-center gap-1.5">
-            <Clock className="h-3 w-3 text-sky-400" aria-hidden="true" />
-            <span className="sm:hidden">{t.topbar.hoursShort}</span>
+          <span className="flex min-w-0 items-center gap-1 whitespace-nowrap">
+            <Clock className="h-3 w-3 shrink-0 text-sky-300" aria-hidden="true" />
+            <span className="truncate sm:hidden">{t.topbar.hoursShort}</span>
             <span className="hidden sm:inline">{t.topbar.hours}</span>
           </span>
-          <div className="flex items-center gap-2 sm:gap-3">
-            <Phone className="h-3 w-3 shrink-0 text-sky-400" aria-hidden="true" />
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
+            <Phone className="h-3 w-3 shrink-0 text-sky-300" aria-hidden="true" />
             {topPhones.map((phone, idx) => (
-              <span key={phone.href} className="inline-flex items-center gap-2 sm:gap-3">
+              <span
+                key={phone.href}
+                className={`${
+                  phone.mobileOnlyFirst ? "inline-flex" : "hidden sm:inline-flex"
+                } items-center gap-2 sm:gap-3`}
+              >
                 {idx > 0 && <span className="text-white/30">|</span>}
                 <a
                   href={phone.href}
-                  className="transition hover:text-white"
+                  className="whitespace-nowrap text-white transition hover:text-sky-200"
                 >
                   {phone.display}
                 </a>
@@ -186,29 +191,29 @@ export function Header({ currentView = "home", onNavigate }: HeaderProps) {
         </div>
       </div>
 
-      {/* ডাইনামিক ফ্লোটিং হেডার */}
-      <header className="fixed inset-x-0 top-9 z-50 flex justify-center px-4 pt-3 transition-all duration-500">
+      {/* Blue Floating Header */}
+      <header className="fixed inset-x-0 top-9 z-50 flex justify-center px-3 pt-2.5 transition-all duration-500 sm:px-4 sm:pt-3">
         <div
-          className={`transition-all duration-500 ease-in-out flex items-center justify-between border border-white/10 bg-[#070B19]/95 backdrop-blur-md shadow-2xl ${
+          className={`flex items-center justify-between gap-2 border border-blue-400/20 bg-blue-900/95 text-white backdrop-blur-md transition-all duration-500 ease-in-out ${
             scrolled
-              ? "w-full max-w-4xl rounded-full px-6 py-2.5 text-white shadow-[0_20px_50px_rgba(0,0,0,0.4)]"
-              : "w-full max-w-7xl rounded-2xl px-6 py-3.5 text-white"
+              ? "w-full max-w-4xl rounded-full px-4 py-2 shadow-[0_20px_50px_rgba(23,37,84,0.35)] sm:px-6 sm:py-2.5"
+              : "w-full max-w-7xl rounded-2xl px-4 py-2.5 shadow-xl sm:px-6 sm:py-3.5"
           }`}
         >
           <BrandLink onClick={() => onNavigate?.("home")} />
 
           <nav
             aria-label="Primary"
-            className="hidden items-center gap-6 lg:flex text-sm font-medium text-white/80"
+            className="hidden items-center gap-6 text-sm font-medium text-blue-100/90 lg:flex"
           >
             {navItems.map((item) => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => handleItemClick(item)}
-                className={`transition-colors hover:text-white py-1 cursor-pointer bg-transparent border-none ${
+                className={`cursor-pointer border-none bg-transparent py-1 transition-colors hover:text-white ${
                   item.type === "page" && currentView === "success"
-                    ? "text-white font-bold underline underline-offset-4"
+                    ? "font-bold text-white underline underline-offset-4"
                     : ""
                 }`}
               >
@@ -227,14 +232,14 @@ export function Header({ currentView = "home", onNavigate }: HeaderProps) {
                   document.getElementById("book")?.scrollIntoView({ behavior: "smooth" });
                 }, 100);
               }}
-              className="rounded-full bg-royal px-4 py-2 text-xs font-semibold text-white shadow transition hover:bg-royal-600 inline-flex items-center gap-1.5 cursor-pointer"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-semibold text-blue-950 shadow transition hover:bg-blue-50"
             >
               <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
               {t.nav.book}
             </button>
           </div>
 
-          <div className="flex items-center gap-2.5 lg:hidden">
+          <div className="flex shrink-0 items-center gap-2 lg:hidden">
             <LangSwitch tone="dark" />
             <button
               type="button"
@@ -242,7 +247,7 @@ export function Header({ currentView = "home", onNavigate }: HeaderProps) {
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label={t.common.openMenu}
-              className="relative grid h-10 w-10 place-items-center rounded-full border border-white/20 bg-white/5 text-white transition hover:bg-white/10"
+              className="relative grid h-9 w-9 place-items-center rounded-full border border-white/25 bg-white/10 text-white transition hover:bg-white/20"
             >
               <span className="flex flex-col gap-[4px]" aria-hidden="true">
                 <span className="block h-[1.5px] w-4 rounded-full bg-current" />
@@ -254,7 +259,7 @@ export function Header({ currentView = "home", onNavigate }: HeaderProps) {
         </div>
       </header>
 
-      {/* মোবাইল ফুলস্ক্রিন মেনু ড্রপডাউন */}
+      {/* Mobile Fullscreen Menu */}
       <AnimatePresence>
         {open ? (
           <motion.div
@@ -267,15 +272,21 @@ export function Header({ currentView = "home", onNavigate }: HeaderProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 z-[80] flex flex-col overflow-hidden bg-[#070B19] text-white lg:hidden"
+            className="fixed inset-0 z-[80] flex flex-col overflow-hidden bg-blue-950 text-white lg:hidden"
           >
-            <div className="relative flex items-center justify-between px-5 py-5 sm:px-8 border-b border-white/10">
-              <BrandLink tone="dark" onClick={() => { onNavigate?.("home"); setOpen(false); }} />
+            <div className="relative flex items-center justify-between border-b border-white/15 px-5 py-4 sm:px-8">
+              <BrandLink
+                tone="dark"
+                onClick={() => {
+                  onNavigate?.("home");
+                  setOpen(false);
+                }}
+              />
               <button
                 ref={closeRef}
                 type="button"
                 onClick={() => setOpen(false)}
-                className="grid h-11 w-11 place-items-center rounded-full border border-white/15 text-white transition hover:bg-white/5"
+                className="grid h-10 w-10 place-items-center rounded-full border border-white/20 text-white transition hover:bg-white/10"
                 aria-label={t.common.close}
               >
                 <X className="h-5 w-5" aria-hidden="true" />
@@ -289,17 +300,17 @@ export function Header({ currentView = "home", onNavigate }: HeaderProps) {
                     <button
                       type="button"
                       onClick={() => handleItemClick(item)}
-                      className="w-full flex items-center justify-between text-xl font-display text-white/90 hover:text-white bg-transparent border-none text-left cursor-pointer"
+                      className="flex w-full cursor-pointer items-center justify-between border-none bg-transparent text-left font-display text-xl text-blue-50 hover:text-white"
                     >
                       <span>{item.label}</span>
-                      <ArrowUpRight className="h-4 w-4 text-white/40" />
+                      <ArrowUpRight className="h-4 w-4 text-blue-300" />
                     </button>
                   </li>
                 ))}
               </ul>
             </nav>
 
-            <div className="p-6 border-t border-white/10">
+            <div className="border-t border-white/15 p-5">
               <button
                 type="button"
                 onClick={() => {
@@ -309,7 +320,7 @@ export function Header({ currentView = "home", onNavigate }: HeaderProps) {
                     document.getElementById("book")?.scrollIntoView({ behavior: "smooth" });
                   }, 100);
                 }}
-                className="w-full rounded-full bg-royal py-3 text-sm font-semibold text-white flex items-center justify-center gap-2 shadow cursor-pointer"
+                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-white py-3 text-sm font-semibold text-blue-950 shadow"
               >
                 <CalendarPlus className="h-4 w-4" />
                 {t.nav.book}
