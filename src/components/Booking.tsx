@@ -345,8 +345,17 @@ export function Booking() {
   return (
     <section
       id="book"
-      className="py-16 bg-gradient-to-b from-mist/50 to-white"
+      className="relative overflow-hidden border-t border-blue-100 bg-gradient-to-b from-blue-50/45 via-white to-blue-50/35 py-20 lg:py-28"
     >
+      <div
+        className="pointer-events-none absolute -left-28 top-20 h-80 w-80 rounded-full bg-blue-200/25 blur-3xl"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -right-24 bottom-24 h-72 w-72 rounded-full bg-sky-200/25 blur-3xl"
+        aria-hidden="true"
+      />
+
       <style>{`
         @media print {
           body * {
@@ -369,14 +378,14 @@ export function Booking() {
         }
       `}</style>
 
-      <div className="shell max-w-4xl mx-auto">
+      <div className="shell relative mx-auto max-w-4xl">
         {receipt ? (
           <div className="space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-3 no-print">
+            <div className="no-print flex flex-wrap items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={() => setReceipt(null)}
-                className="inline-flex items-center gap-2 text-sm font-semibold text-royal hover:underline"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-blue-200 bg-white px-4 py-2 text-sm font-semibold text-blue-950 shadow-[0_10px_24px_-8px_rgba(23,37,84,0.18)] transition-all duration-300 hover:-translate-y-0.5 hover:border-blue-900 hover:bg-blue-900 hover:text-white"
               >
                 <ArrowLeft className="h-4 w-4" />
                 {lang === "bn" ? "নতুন বুকিং করুন" : "Back to Booking Form"}
@@ -388,7 +397,7 @@ export function Booking() {
                     href={patientWhatsAppUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-sm transition hover:opacity-95"
+                    className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-2.5 text-xs font-semibold text-white shadow-[0_12px_26px_-8px_rgba(22,163,74,0.45)] transition-all duration-300 hover:-translate-y-0.5 hover:brightness-95 sm:text-sm"
                   >
                     <MessageCircle className="h-4 w-4" />
                     {lang === "bn"
@@ -401,7 +410,7 @@ export function Booking() {
                   href={doctorWhatsAppDirectUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-sm transition hover:opacity-95"
+                  className="inline-flex items-center gap-2 rounded-full bg-emerald-700 px-4 py-2.5 text-xs font-semibold text-white shadow-[0_12px_26px_-8px_rgba(4,120,87,0.45)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-emerald-800 sm:text-sm"
                 >
                   <Send className="h-4 w-4" />
                   {lang === "bn"
@@ -412,9 +421,9 @@ export function Booking() {
                 <button
                   type="button"
                   onClick={handlePrintReceipt}
-                  className="btn btn-primary px-5 py-2.5 shadow-md"
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-blue-900 px-5 py-2.5 text-xs font-semibold text-white shadow-[0_14px_30px_-8px_rgba(30,58,138,0.55)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-blue-950 hover:shadow-[0_20px_38px_-8px_rgba(23,37,84,0.65)] sm:text-sm"
                 >
-                  <Printer className="h-4 w-4 mr-2" />
+                  <Printer className="h-4 w-4" />
                   {lang === "bn"
                     ? "সিরিয়াল PDF ডাউনলোড করুন"
                     : "Download Serial PDF"}
@@ -424,46 +433,46 @@ export function Booking() {
 
             <div
               id="printable-receipt"
-              className="bg-white rounded-[24px] border-2 border-royal/30 shadow-2xl overflow-hidden"
+              className="overflow-hidden rounded-[26px] border border-blue-200 bg-white shadow-[0_24px_60px_-15px_rgba(23,37,84,0.28)] transition-all duration-500"
             >
-              <div className="bg-royal text-white p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4 border-b-4 border-amber-400">
+              <div className="flex flex-col items-center justify-between gap-4 border-b-4 border-amber-400 bg-gradient-to-r from-blue-950 via-blue-900 to-blue-800 p-6 text-white sm:flex-row sm:p-8">
                 <div className="text-center sm:text-left">
-                  <span className="inline-block bg-white/20 text-white text-[0.7rem] font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-2">
+                  <span className="mb-2 inline-block rounded-full bg-white/15 px-3 py-1 text-[0.72rem] font-bold uppercase tracking-widest text-white">
                     {receipt.type === "project"
                       ? "Normal Delivery Project — Advance Receipt"
                       : "Chamber Appointment — Serial Receipt"}
                   </span>
-                  <h2 className="text-2xl sm:text-3xl font-display font-bold">
+                  <h2 className="font-display text-2xl font-bold sm:text-3xl">
                     {lang === "bn"
                       ? "ডাঃ নূর জাহান (মুক্তি)"
                       : "Dr. Nurjahan (Mukti)"}
                   </h2>
-                  <p className="text-xs text-white/85 mt-1">
+                  <p className="mt-1 text-xs text-blue-100 sm:text-sm">
                     {lang === "bn"
                       ? "এম.বি.বি.এস, বি.সি.এস (স্বাস্থ্য), এফ.সি.পি.এস (গাইনী এন্ড অব্স), ল্যাপারোস্কোপিক সার্জন"
                       : "MBBS, BCS (Health), FCPS (Obs & Gynae), Laparoscopic Surgeon"}
                   </p>
                 </div>
 
-                <div className="bg-white/15 backdrop-blur-sm px-5 py-3 rounded-2xl text-center sm:text-right border border-white/20">
-                  <p className="text-[0.65rem] uppercase tracking-wider text-white/80">
+                <div className="rounded-2xl border border-white/25 bg-white/15 px-5 py-3 text-center backdrop-blur-sm sm:text-right">
+                  <p className="text-[0.68rem] uppercase tracking-wider text-blue-100">
                     {lang === "bn" ? "সিরিয়াল নম্বর" : "Serial No"}
                   </p>
-                  <p className="text-3xl font-mono font-bold text-amber-300">
+                  <p className="font-mono text-3xl font-bold text-amber-300">
                     {receipt.serialNo}
                   </p>
-                  <p className="text-xs text-white/80 mt-0.5">
+                  <p className="mt-0.5 text-xs text-blue-100">
                     Date: {receipt.date}
                   </p>
                 </div>
               </div>
 
-              <div className="p-6 sm:p-8 space-y-6">
-                <div className="flex items-center justify-between p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+              <div className="space-y-6 p-6 sm:p-8">
+                <div className="flex items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/90 p-4">
                   <div className="flex items-center gap-3">
-                    <CheckCircle2 className="h-6 w-6 text-emerald-600 shrink-0" />
+                    <CheckCircle2 className="h-6 w-6 shrink-0 text-emerald-600" />
                     <div>
-                      <p className="text-sm font-bold text-emerald-900">
+                      <p className="text-sm font-bold text-emerald-950 sm:text-base">
                         {receipt.type === "general"
                           ? lang === "bn"
                             ? `চেম্বার সিরিয়াল কনফার্মেশন স্লিপ (সিরিয়াল #${receipt.serialNo})`
@@ -476,7 +485,7 @@ export function Booking() {
                           ? `নরমাল ডেলিভারি প্রজেক্ট বুকিং স্লিপ (সিরিয়াল #${receipt.serialNo})`
                           : `Normal Delivery Project Booking Slip (Serial #${receipt.serialNo})`}
                       </p>
-                      <p className="text-xs text-emerald-700">
+                      <p className="text-xs text-emerald-800 sm:text-sm">
                         {lang === "bn"
                           ? "রিসিপ্টের PDF সেভ/প্রিন্ট করুন এবং চেম্বারে আসার সময় সাথে রাখুন।"
                           : "Save/print this serial PDF and bring it when visiting the chamber."}
@@ -485,27 +494,27 @@ export function Booking() {
                   </div>
                   {receipt.type === "project" &&
                     receipt.paymentMethod === "bkash" && (
-                      <span className="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-bold uppercase shrink-0">
+                      <span className="shrink-0 rounded-full bg-emerald-600 px-3 py-1 text-xs font-bold uppercase text-white">
                         PAID ৳2,000
                       </span>
                     )}
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm border-y border-line py-5">
+                <div className="grid grid-cols-1 gap-4 border-y border-blue-100 py-5 text-sm sm:grid-cols-2">
                   {receiptItems.map((item) => (
                     <div key={item.no} className="flex items-start gap-2.5">
-                      <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-royal/10 text-royal font-mono text-xs font-bold shrink-0 mt-0.5">
+                      <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-900/10 font-mono text-xs font-bold text-blue-950">
                         {item.no}
                       </span>
                       <div>
-                        <span className="text-xs text-muted block">
+                        <span className="block text-xs text-slate-500">
                           {item.label}
                         </span>
                         <span
                           className={
                             item.bold
-                              ? "font-bold text-ink text-base"
-                              : "font-semibold text-ink"
+                              ? "text-base font-bold text-blue-950"
+                              : "font-semibold text-slate-800"
                           }
                         >
                           {item.value}
@@ -515,11 +524,11 @@ export function Booking() {
                   ))}
                 </div>
 
-                <div className="bg-slate-50 p-5 rounded-2xl border border-line space-y-2.5 text-sm">
+                <div className="space-y-2.5 rounded-2xl border border-blue-100 bg-blue-50/50 p-5 text-sm">
                   {receipt.type === "general" ? (
                     <>
                       <div className="flex justify-between">
-                        <span className="text-muted">
+                        <span className="text-slate-600">
                           {lang === "bn"
                             ? "অ্যাডভান্স পেমেন্ট:"
                             : "Advance Payment:"}
@@ -530,7 +539,7 @@ export function Booking() {
                             : "Not Required (0 BDT)"}
                         </span>
                       </div>
-                      <p className="text-xs text-muted pt-1">
+                      <p className="pt-1 text-xs leading-relaxed text-slate-600">
                         *{" "}
                         {lang === "bn"
                           ? "নোট: সাধারণ চেম্বার সিরিয়ালের জন্য কোনো অগ্রিম পেমেন্টের প্রয়োজন নেই। ভিজিট ফি সরাসরি চেম্বারে পরিশোধ করবেন।"
@@ -540,12 +549,12 @@ export function Booking() {
                   ) : (
                     <>
                       <div className="flex justify-between">
-                        <span className="text-muted">
+                        <span className="text-slate-600">
                           {lang === "bn"
                             ? "পেমেন্ট মাধ্যম:"
                             : "Payment Method:"}
                         </span>
-                        <span className="font-bold text-ink">
+                        <span className="font-bold text-blue-950">
                           {receipt.paymentMethod === "bkash"
                             ? `bKash Personal (${BKASH_NUMBER})`
                             : lang === "bn"
@@ -557,7 +566,7 @@ export function Booking() {
                       {receipt.paymentMethod === "bkash" && (
                         <>
                           <div className="flex justify-between">
-                            <span className="text-muted">
+                            <span className="text-slate-600">
                               {lang === "bn"
                                 ? "বিকাশ Transaction ID (TrxID):"
                                 : "bKash Transaction ID (TrxID):"}
@@ -566,8 +575,8 @@ export function Booking() {
                               {receipt.trxId}
                             </span>
                           </div>
-                          <div className="flex justify-between text-base pt-2 border-t border-line">
-                            <span className="font-bold text-ink">
+                          <div className="flex justify-between border-t border-blue-100 pt-2 text-base">
+                            <span className="font-bold text-blue-950">
                               {lang === "bn"
                                 ? "অগ্রিম পরিশোধিত (Fixed Advance):"
                                 : "Fixed Advance Paid:"}
@@ -579,7 +588,7 @@ export function Booking() {
                         </>
                       )}
 
-                      <p className="text-xs text-muted pt-2">
+                      <p className="pt-2 text-xs leading-relaxed text-slate-600">
                         *{" "}
                         {lang === "bn"
                           ? "নোট: পরিশোধিত ২,০০০ টাকা অগ্রিম ফি মূল ডেলিভারি খরচ থেকে কর্তনযোগ্য। অবশিষ্ট টাকা চেম্বারে/হাসপাতালে পরিশোধ করতে হবে।"
@@ -589,9 +598,9 @@ export function Booking() {
                   )}
                 </div>
 
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 text-xs text-muted">
+                <div className="flex flex-col items-center justify-between gap-4 pt-4 text-xs text-slate-600 sm:flex-row">
                   <div>
-                    <p className="font-semibold text-ink">
+                    <p className="font-semibold text-blue-950">
                       {lang === "bn"
                         ? "যোগাযোগ ও সিরিয়াল:"
                         : "Chamber Contact:"}
@@ -599,7 +608,7 @@ export function Booking() {
                     <p>01926-576245 · 01601874467</p>
                   </div>
                   <div className="text-center sm:text-right">
-                    <div className="w-36 border-b border-dashed border-ink/40 mb-1 mx-auto sm:ml-auto" />
+                    <div className="mx-auto mb-1 w-36 border-b border-dashed border-blue-950/40 sm:ml-auto" />
                     <p>
                       {lang === "bn"
                         ? "কর্তৃপক্ষের স্বাক্ষর (চেম্বার ভেরিফিকেশন)"
@@ -612,15 +621,15 @@ export function Booking() {
           </div>
         ) : (
           <>
-            <div className="flex justify-center mb-8">
-              <div className="inline-flex rounded-2xl bg-slate-100 p-1.5 border border-line shadow-inner">
+            <div className="mb-8 flex justify-center">
+              <div className="inline-flex rounded-2xl border border-blue-200/80 bg-white/90 p-1.5 shadow-[0_12px_28px_-10px_rgba(23,37,84,0.16)]">
                 <button
                   type="button"
                   onClick={() => setActiveTab("general")}
-                  className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
+                  className={`flex cursor-pointer items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-semibold transition-all duration-300 sm:text-sm ${
                     activeTab === "general"
-                      ? "bg-white text-royal shadow-md"
-                      : "text-muted hover:text-ink"
+                      ? "bg-blue-900 text-white shadow-[0_10px_22px_-8px_rgba(30,58,138,0.55)]"
+                      : "text-slate-600 hover:bg-blue-50 hover:text-blue-950"
                   }`}
                 >
                   <Stethoscope className="h-4 w-4" />
@@ -631,10 +640,10 @@ export function Booking() {
                 <button
                   type="button"
                   onClick={() => setActiveTab("project")}
-                  className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
+                  className={`flex cursor-pointer items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-semibold transition-all duration-300 sm:text-sm ${
                     activeTab === "project"
-                      ? "bg-royal text-white shadow-md"
-                      : "text-muted hover:text-ink"
+                      ? "bg-blue-900 text-white shadow-[0_10px_22px_-8px_rgba(30,58,138,0.55)]"
+                      : "text-slate-600 hover:bg-blue-50 hover:text-blue-950"
                   }`}
                 >
                   <HeartHandshake className="h-4 w-4" />
@@ -645,15 +654,15 @@ export function Booking() {
               </div>
             </div>
 
-            <div className="bg-white rounded-[28px] border border-royal/15 shadow-xl overflow-hidden">
+            <div className="group overflow-hidden rounded-[28px] border border-blue-200/80 bg-white shadow-[0_22px_56px_-15px_rgba(23,37,84,0.22)] transition-all duration-500 hover:border-blue-300 hover:shadow-[0_28px_68px_-15px_rgba(30,58,138,0.3)]">
               <div
-                className={`p-6 sm:p-8 text-center relative overflow-hidden transition-colors ${
+                className={`relative overflow-hidden p-6 text-center text-white transition-colors sm:p-8 ${
                   activeTab === "project"
-                    ? "bg-royal text-white"
-                    : "bg-gradient-to-r from-royal to-ink text-white"
+                    ? "bg-gradient-to-r from-blue-950 via-blue-900 to-blue-800"
+                    : "bg-gradient-to-r from-blue-950 via-blue-900 to-indigo-900"
                 }`}
               >
-                <span className="inline-block bg-white/20 text-white text-[0.7rem] font-semibold uppercase tracking-widest px-3 py-1 rounded-full mb-2">
+                <span className="mb-2 inline-block rounded-full bg-white/15 px-3.5 py-1 text-[0.72rem] font-semibold uppercase tracking-widest text-white">
                   {activeTab === "project"
                     ? lang === "bn"
                       ? "স্পেশাল প্রজেক্ট কার্ড"
@@ -662,33 +671,33 @@ export function Booking() {
                     ? "ডাক্তার সিরিয়াল ফর্ম (অ্যাডভান্স ছাড়াই)"
                     : "Doctor Appointment Form (No Advance)"}
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-display font-bold">
+                <h2 className="font-display text-2xl font-bold sm:text-3xl">
                   {activeTab === "project"
                     ? "Normal Delivery Project"
                     : lang === "bn"
                     ? "রোগী দেখার চেম্বার সিরিয়াল"
                     : "Chamber Consultation Booking"}
                 </h2>
-                <p className="text-xs sm:text-sm text-white/80 mt-1">
+                <p className="mt-1 text-xs text-blue-100 sm:text-sm">
                   {lang === "bn"
                     ? "বিশেষজ্ঞ গাইনোকোলজিস্ট — ডাঃ নূর জাহান (মুক্তি)"
                     : "Specialist Gynecologist — Dr. Nurjahan (Mukti)"}
                 </p>
-                <p className="text-xs font-mono text-amber-200 mt-2">
+                <p className="mt-2 font-mono text-xs font-semibold text-amber-200 sm:text-sm">
                   {lang === "bn"
                     ? `পরবর্তী সিরিয়াল নম্বর: ${nextSerialNo}`
                     : `Next Serial No: ${nextSerialNo}`}
                 </p>
               </div>
 
-              <form onSubmit={handleSubmit} className="p-6 sm:p-10 space-y-6">
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-                  <div className="sm:col-span-2 space-y-2">
-                    <label className="block text-xs font-semibold uppercase text-ink/70">
+              <form onSubmit={handleSubmit} className="space-y-6 p-6 sm:p-10">
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+                  <div className="space-y-2 sm:col-span-2">
+                    <label className="block text-xs font-semibold uppercase tracking-wide text-blue-950/80">
                       {lang === "bn" ? "1. রোগীর নাম *" : "1. Patient Name *"}
                     </label>
                     <div className="relative">
-                      <User className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
+                      <User className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-blue-800/70" />
                       <input
                         type="text"
                         name="patientName"
@@ -700,13 +709,13 @@ export function Booking() {
                         }
                         value={formData.patientName}
                         onChange={handleChange}
-                        className="w-full pl-10 pr-4 py-3 border border-line rounded-xl text-sm focus:outline-none focus:border-royal"
+                        className="w-full rounded-xl border border-blue-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-800 shadow-[0_6px_18px_-10px_rgba(23,37,84,0.16)] transition-all duration-300 focus:border-blue-900 focus:outline-none focus:ring-4 focus:ring-blue-900/10"
                       />
                     </div>
                   </div>
 
                   <div className="space-y-2">
-                    <label className="block text-xs font-semibold uppercase text-ink/70">
+                    <label className="block text-xs font-semibold uppercase tracking-wide text-blue-950/80">
                       {lang === "bn" ? "2. বয়স *" : "2. Age *"}
                     </label>
                     <input
@@ -716,20 +725,20 @@ export function Booking() {
                       placeholder={lang === "bn" ? "যেমন: ২৫" : "e.g., 25"}
                       value={formData.age}
                       onChange={handleChange}
-                      className="w-full px-4 py-3 border border-line rounded-xl text-sm focus:outline-none focus:border-royal"
+                      className="w-full rounded-xl border border-blue-200 bg-white px-4 py-3 text-sm text-slate-800 shadow-[0_6px_18px_-10px_rgba(23,37,84,0.16)] transition-all duration-300 focus:border-blue-900 focus:outline-none focus:ring-4 focus:ring-blue-900/10"
                     />
                   </div>
                 </div>
 
                 {activeTab === "project" && (
                   <div className="space-y-2">
-                    <label className="block text-xs font-semibold uppercase text-ink/70">
+                    <label className="block text-xs font-semibold uppercase tracking-wide text-blue-950/80">
                       {lang === "bn"
                         ? "3. স্বামী / অভিভাবকের নাম *"
                         : "3. Husband / Guardian Name *"}
                     </label>
                     <div className="relative">
-                      <HeartHandshake className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
+                      <HeartHandshake className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-blue-800/70" />
                       <input
                         type="text"
                         name="guardianName"
@@ -741,15 +750,15 @@ export function Booking() {
                         }
                         value={formData.guardianName}
                         onChange={handleChange}
-                        className="w-full pl-10 pr-4 py-3 border border-line rounded-xl text-sm focus:outline-none focus:border-royal"
+                        className="w-full rounded-xl border border-blue-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-800 shadow-[0_6px_18px_-10px_rgba(23,37,84,0.16)] transition-all duration-300 focus:border-blue-900 focus:outline-none focus:ring-4 focus:ring-blue-900/10"
                       />
                     </div>
                   </div>
                 )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <label className="block text-xs font-semibold uppercase text-ink/70">
+                    <label className="block text-xs font-semibold uppercase tracking-wide text-blue-950/80">
                       {activeTab === "project"
                         ? lang === "bn"
                           ? "4. মোবাইল নম্বর (WhatsApp) *"
@@ -759,7 +768,7 @@ export function Booking() {
                         : "3. Mobile Number (WhatsApp) *"}
                     </label>
                     <div className="relative">
-                      <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
+                      <Phone className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-blue-800/70" />
                       <input
                         type="tel"
                         name="mobile"
@@ -767,211 +776,221 @@ export function Booking() {
                         placeholder="01601874467"
                         value={formData.mobile}
                         onChange={handleChange}
-                        className="w-full pl-10 pr-4 py-3 border border-line rounded-xl text-sm focus:outline-none focus:border-royal"
+                        className="w-full rounded-xl border border-blue-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-800 shadow-[0_6px_18px_-10px_rgba(23,37,84,0.16)] transition-all duration-300 focus:border-blue-900 focus:outline-none focus:ring-4 focus:ring-blue-900/10"
                       />
                     </div>
                   </div>
 
                   <div className="space-y-2">
-                    <label className="block text-xs font-semibold uppercase text-ink/70">
+                    <label className="block text-xs font-semibold uppercase tracking-wide text-blue-950/80">
                       {activeTab === "project"
                         ? lang === "bn"
-                          ? "5. ঠিকানা *"
-                          : "5. Address *"
+                          ? "5. সম্পূর্ণ ঠিকানা *"
+                          : "5. Full Address *"
                         : lang === "bn"
-                        ? "4. ঠিকানা *"
-                        : "4. Address *"}
+                        ? "4. ঠিকানা"
+                        : "4. Address"}
                     </label>
                     <div className="relative">
-                      <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
+                      <MapPin className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-blue-800/70" />
                       <input
                         type="text"
                         name="address"
                         required={activeTab === "project"}
                         placeholder={
-                          lang === "bn" ? "বর্তমান ঠিকানা" : "Current address"
+                          lang === "bn"
+                            ? "গ্রাম/থানা/জেলা লিখুন"
+                            : "Enter village/thana/district"
                         }
                         value={formData.address}
                         onChange={handleChange}
-                        className="w-full pl-10 pr-4 py-3 border border-line rounded-xl text-sm focus:outline-none focus:border-royal"
+                        className="w-full rounded-xl border border-blue-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-800 shadow-[0_6px_18px_-10px_rgba(23,37,84,0.16)] transition-all duration-300 focus:border-blue-900 focus:outline-none focus:ring-4 focus:ring-blue-900/10"
                       />
                     </div>
                   </div>
                 </div>
 
                 {activeTab === "general" ? (
-                  <>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                      <div className="space-y-2">
-                        <label className="block text-xs font-semibold uppercase text-ink/70">
-                          {lang === "bn"
-                            ? "5. চেম্বার নির্বাচন করুন *"
-                            : "5. Select Chamber *"}
-                        </label>
-                        <select
-                          name="chamber"
-                          value={formData.chamber}
-                          onChange={handleChange}
-                          className="w-full px-4 py-3 border border-line rounded-xl text-sm focus:outline-none focus:border-royal bg-white"
-                        >
-                          <option value="ইবনে সিনা হাসপাতাল (দড়াটানা)">
-                            ইবনে সিনা হাসপাতাল (দড়াটানা, যশোর)
-                          </option>
-                          <option value="দড়াটানা হাসপাতাল এন্ড ডায়াগনস্টিক">
-                            দড়াটানা হাসপাতাল এন্ড ডায়াগনস্টিক
-                          </option>
-                          <option value="অনলাইন ভিডিও কনসালটেশন">
-                            অনলাইন ভিডিও কনসালটেশন (Telehealth)
-                          </option>
-                        </select>
-                      </div>
-
-                      <div className="space-y-2">
-                        <label className="block text-xs font-semibold uppercase text-ink/70">
-                          {lang === "bn"
-                            ? "6. পছন্দের তারিখ *"
-                            : "6. Preferred Date *"}
-                        </label>
-                        <div className="relative">
-                          <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
-                          <input
-                            type="date"
-                            name="preferredDate"
-                            required
-                            value={formData.preferredDate}
-                            onChange={handleChange}
-                            className="w-full pl-10 pr-4 py-3 border border-line rounded-xl text-sm focus:outline-none focus:border-royal"
-                          />
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 leading-relaxed">
-                      ✅{" "}
-                      {lang === "bn"
-                        ? "সাধারণ চেম্বার সিরিয়ালের জন্য কোনো অ্যাডভান্স পেমেন্ট লাগবে না। সাবমিট করলে সিরিয়াল নম্বর (১, ২, ৩...) তৈরি হবে, ডাক্তারের WhatsApp-এ তথ্য যাবে এবং PDF রিসিপ্ট ডাউনলোড করতে পারবেন।"
-                        : "No advance payment is required for general chamber serials. Submitting generates a serial number (1, 2, 3...), opens Doctor WhatsApp, and lets you download a PDF receipt."}
-                    </div>
-                  </>
-                ) : (
-                  <div className="space-y-5 rounded-2xl border border-pink-200 bg-pink-50/40 p-5">
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                     <div className="space-y-2">
-                      <label className="block text-xs font-semibold uppercase text-ink/70">
+                      <label className="block text-xs font-semibold uppercase tracking-wide text-blue-950/80">
                         {lang === "bn"
-                          ? "পেমেন্ট মাধ্যম নির্বাচন করুন (২,০০০ টাকা ফিক্সড অ্যাডভান্স) *"
-                          : "Select Payment Method (2,000 BDT Fixed Advance) *"}
+                          ? "5. চেম্বার নির্বাচন করুন *"
+                          : "5. Select Chamber *"}
+                      </label>
+                      <select
+                        name="chamber"
+                        value={formData.chamber}
+                        onChange={handleChange}
+                        className="w-full rounded-xl border border-blue-200 bg-white px-4 py-3 text-sm text-slate-800 shadow-[0_6px_18px_-10px_rgba(23,37,84,0.16)] transition-all duration-300 focus:border-blue-900 focus:outline-none focus:ring-4 focus:ring-blue-900/10"
+                      >
+                        <option value="ইবনে সিনা হাসপাতাল (দড়াটানা)">
+                          {lang === "bn"
+                            ? "ইবনে সিনা হাসপাতাল (দড়াটানা)"
+                            : "Ibn Sina Hospital (Doratana)"}
+                        </option>
+                        <option value="যশোর জেনারেল হাসপাতাল রোড">
+                          {lang === "bn"
+                            ? "যশোর জেনারেল হাসপাতাল রোড"
+                            : "Jashore General Hospital Road"}
+                        </option>
+                        <option value="অনলাইন / টেলিহেলথ পরামর্শ">
+                          {lang === "bn"
+                            ? "অনলাইন / টেলিহেলথ পরামর্শ"
+                            : "Online / Telehealth Consultation"}
+                        </option>
+                      </select>
+                    </div>
+
+                    <div className="space-y-2">
+                      <label className="block text-xs font-semibold uppercase tracking-wide text-blue-950/80">
+                        {lang === "bn"
+                          ? "6. পছন্দের তারিখ *"
+                          : "6. Preferred Date *"}
                       </label>
                       <div className="relative">
-                        <CreditCard className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
-                        <select
-                          name="paymentMethod"
-                          value={formData.paymentMethod}
+                        <Calendar className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-blue-800/70" />
+                        <input
+                          type="date"
+                          name="preferredDate"
+                          required
+                          value={formData.preferredDate}
                           onChange={handleChange}
-                          className="w-full pl-10 pr-4 py-3 border border-line rounded-xl text-sm focus:outline-none focus:border-royal bg-white"
-                        >
-                          <option value="bkash">
-                            bKash Payment (2,000 BDT Fixed Advance)
-                          </option>
-                          <option value="cash">
-                            Cash at Chamber (2,000 BDT Advance)
-                          </option>
-                        </select>
+                          className="w-full rounded-xl border border-blue-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-800 shadow-[0_6px_18px_-10px_rgba(23,37,84,0.16)] transition-all duration-300 focus:border-blue-900 focus:outline-none focus:ring-4 focus:ring-blue-900/10"
+                        />
                       </div>
                     </div>
+                  </div>
+                ) : (
+                  <div className="space-y-4 rounded-2xl border border-blue-200/80 bg-blue-50/50 p-5 sm:p-6">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-bold uppercase tracking-wider text-blue-950 sm:text-sm">
+                        {lang === "bn"
+                          ? "অগ্রিম পেমেন্ট (Fixed Advance: ২,০০০ টাকা)"
+                          : "Advance Payment (Fixed Advance: 2,000 BDT)"}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleCopyNumber}
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-blue-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-blue-950 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-blue-900 hover:bg-blue-900 hover:text-white"
+                      >
+                        {copied ? (
+                          <>
+                            <Check className="h-3.5 w-3.5 text-emerald-500" />
+                            {lang === "bn" ? "কপি হয়েছে" : "Copied"}
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3.5 w-3.5" />
+                            {lang === "bn"
+                              ? `বিকাশ নম্বর কপি (${BKASH_NUMBER})`
+                              : `Copy bKash (${BKASH_NUMBER})`}
+                          </>
+                        )}
+                      </button>
+                    </div>
 
-                    {formData.paymentMethod === "bkash" && (
-                      <div className="space-y-4 rounded-2xl border border-pink-300 bg-white p-4">
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                          <div>
-                            <p className="text-[0.7rem] font-bold uppercase tracking-wider text-pink-700">
-                              bKash Personal Number
-                            </p>
-                            <p className="text-lg font-mono font-bold text-ink">
-                              {BKASH_NUMBER}{" "}
-                              <span className="text-xs font-sans font-normal text-muted">
-                                (Send Money / Personal)
-                              </span>
-                            </p>
-                            <p className="text-xs text-muted mt-0.5">
-                              Send Money 2,000 BDT to the above number and enter
-                              your bKash Transaction ID (TrxID) below.
-                            </p>
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={handleCopyNumber}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-pink-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-pink-700 transition"
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <div className="space-y-2">
+                        <label className="block text-xs font-semibold text-blue-950/80">
+                          {lang === "bn" ? "পেমেন্ট মাধ্যম" : "Payment Method"}
+                        </label>
+                        <div className="relative">
+                          <CreditCard className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-blue-800/70" />
+                          <select
+                            name="paymentMethod"
+                            value={formData.paymentMethod}
+                            onChange={handleChange}
+                            className="w-full rounded-xl border border-blue-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-800 focus:border-blue-900 focus:outline-none"
                           >
-                            {copied ? (
-                              <>
-                                <Check className="h-3.5 w-3.5" />
-                                Copied
-                              </>
-                            ) : (
-                              <>
-                                <Copy className="h-3.5 w-3.5" />
-                                Copy Number
-                              </>
-                            )}
-                          </button>
+                            <option value="bkash">
+                              {lang === "bn"
+                                ? `বিকাশ পার্সোনাল (${BKASH_NUMBER})`
+                                : `bKash Personal (${BKASH_NUMBER})`}
+                            </option>
+                            <option value="cash">
+                              {lang === "bn"
+                                ? "চেম্বারে সরাসরি ক্যাশ"
+                                : "Cash at Chamber"}
+                            </option>
+                          </select>
                         </div>
+                      </div>
 
-                        <div className="space-y-1.5">
-                          <label className="block text-xs font-semibold uppercase text-ink/70">
-                            bKash TrxID *
+                      {formData.paymentMethod === "bkash" && (
+                        <div className="space-y-2">
+                          <label className="block text-xs font-semibold text-blue-950/80">
+                            {lang === "bn"
+                              ? "বিকাশ Transaction ID (TrxID) *"
+                              : "bKash Transaction ID (TrxID) *"}
                           </label>
                           <div className="relative">
-                            <Hash className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
+                            <Hash className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-blue-800/70" />
                             <input
                               type="text"
                               name="trxId"
-                              required={formData.paymentMethod === "bkash"}
-                              placeholder="যেমন: 9J74H2K9L1"
+                              required
+                              placeholder={
+                                lang === "bn"
+                                  ? "যেমন: 8N7A6B5C4D"
+                                  : "e.g., 8N7A6B5C4D"
+                              }
                               value={formData.trxId}
                               onChange={handleChange}
-                              className="w-full pl-10 pr-4 py-3 border border-line rounded-xl text-sm uppercase focus:outline-none focus:border-royal"
+                              className="w-full rounded-xl border border-blue-200 bg-white py-3 pl-10 pr-4 font-mono text-sm uppercase text-slate-800 focus:border-blue-900 focus:outline-none"
                             />
                           </div>
                         </div>
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </div>
                 )}
 
                 <div className="space-y-2">
-                  <label className="block text-xs font-semibold uppercase text-ink/70">
+                  <label className="block text-xs font-semibold uppercase tracking-wide text-blue-950/80">
                     {lang === "bn"
-                      ? "সমস্যা / নোট (ঐচ্ছিক)"
-                      : "Health Concern / Note (Optional)"}
+                      ? "সমস্যা বা অতিরিক্ত নোট (ঐচ্ছিক)"
+                      : "Symptoms or Additional Notes (Optional)"}
                   </label>
                   <textarea
                     name="problem"
                     rows={3}
                     placeholder={
                       lang === "bn"
-                        ? "সংক্ষেপে সমস্যা বা বিশেষ কোনো তথ্য থাকলে লিখুন..."
-                        : "Briefly describe your concern or notes..."
+                        ? "সংক্ষেপে আপনার সমস্যা বা প্রশ্ন লিখুন..."
+                        : "Briefly describe your concern or note..."
                     }
                     value={formData.problem}
                     onChange={handleChange}
-                    className="w-full px-4 py-3 border border-line rounded-xl text-sm focus:outline-none focus:border-royal"
+                    className="w-full rounded-xl border border-blue-200 bg-white px-4 py-3 text-sm text-slate-800 shadow-[0_6px_18px_-10px_rgba(23,37,84,0.16)] transition-all duration-300 focus:border-blue-900 focus:outline-none focus:ring-4 focus:ring-blue-900/10"
                   />
                 </div>
 
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="btn btn-primary w-full py-3.5 text-sm font-semibold shadow-lg disabled:opacity-60"
-                >
-                  {loading
-                    ? lang === "bn"
-                      ? "সিরিয়াল তৈরি হচ্ছে..."
-                      : "Generating Serial..."
-                    : lang === "bn"
-                    ? `সিরিয়াল বুক করুন (#${nextSerialNo})`
-                    : `Confirm Serial (#${nextSerialNo})`}
-                </button>
+                <div className="flex flex-col items-center justify-between gap-4 border-t border-blue-100 pt-6 sm:flex-row">
+                  <p className="text-xs leading-relaxed text-slate-600 sm:text-sm">
+                    {lang === "bn"
+                      ? "ফর্ম জমা দিলে সিরিয়াল স্লিপ তৈরি হবে এবং WhatsApp-এ বার্তা পাঠানোর অপশন পাবেন।"
+                      : "Submitting generates a serial receipt and opens WhatsApp confirmation."}
+                  </p>
+
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-blue-900 px-7 py-3.5 text-sm font-semibold text-white shadow-[0_14px_30px_-8px_rgba(30,58,138,0.55)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-blue-950 hover:shadow-[0_20px_38px_-8px_rgba(23,37,84,0.65)] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                  >
+                    {loading
+                      ? lang === "bn"
+                        ? "জমা হচ্ছে..."
+                        : "Submitting..."
+                      : activeTab === "project"
+                      ? lang === "bn"
+                        ? "প্রজেক্ট রেজিস্ট্রেশন সম্পন্ন করুন"
+                        : "Complete Project Registration"
+                      : lang === "bn"
+                      ? "সিরিয়াল কনফার্ম করুন"
+                      : "Confirm Appointment"}
+                  </button>
+                </div>
               </form>
             </div>
           </>
