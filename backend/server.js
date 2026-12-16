@@ -7,50 +7,36 @@ const Appointment = require('./models/Appointment');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-const allowedOrigins = [
-  'https://www.drnurjahanmukti.com',
-  'https://drnurjahanmukti.com',
-  'http://localhost:5173',
-  'http://localhost:3000',
-];
+app.use(cors());
+app.use(express.json());
 
-function isAllowedOrigin(origin) {
-  if (!origin) return true;
-  if (allowedOrigins.includes(origin)) return true;
-  if (/^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin)) return true;
-  return false;
+function guardianNameOrDefault(val) {
+  return String(val || '').trim();
 }
 
-const corsOptions = {
-  origin: (origin, callback) => {
-    if (isAllowedOrigin(origin)) {
-      return callback(null, true);
+async function getNextSerialNumber(chamber, preferredDate) {
+  const query = {};
+  if (chamber) query.chamber = chamber;
+  if (preferredDate) query.preferredDate = preferredDate;
+
+  const existing = await Appointment.find(query)
+    .select('serialNo serialNumber receiptNo')
+    .lean();
+
+  let maxSerial = 0;
+  for (const item of existing) {
+    const numField = Number(item.serialNo ?? item.serialNumber ?? 0);
+    const numReceipt = Number(String(item.receiptNo || '').replace(/\D/g, ''));
+    const current = Math.max(
+      Number.isFinite(numField) ? numField : 0,
+      Number.isFinite(numReceipt) ? numReceipt : 0
+    );
+    if (current > maxSerial) {
+      maxSerial = current;
     }
-    return callback(new Error('Not allowed by CORS'));
-  },
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
-  credentials: true,
-};
-
-app.use((req, res, next) => {
-  const origin = req.headers.origin;
-  if (isAllowedOrigin(origin) && origin) {
-    res.setHeader('Access-Control-Allow-Origin', origin);
-    res.setHeader('Vary', 'Origin');
   }
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-  res.setHeader('Access-Control-Allow-Credentials', 'true');
-
-  if (req.method === 'OPTIONS') {
-    return res.sendStatus(204);
-  }
-  next();
-});
-
-app.use(cors(corsOptions));
-app.use(express.json());
+  return maxSerial + 1;
+}
 
 async function connectDB() {
   if (mongoose.connection.readyState === 1) {
@@ -64,7 +50,7 @@ async function connectDB() {
 }
 
 connectDB().catch((err) => {
-  console.log('Database Connection Error:', err.message);
+  console.error('Database Connection Error:', err.message);
 });
 
 app.get(['/', '/health'], (req, res) => {
@@ -79,29 +65,35 @@ app.post(['/api/appointments', '/appointments'], async (req, res) => {
     const body = req.body || {};
     const resolvedPhone = (body.phone || body.mobile || '').toString().trim();
     const resolvedMobile = (body.mobile || body.phone || '').toString().trim();
-    const resolvedSerial =
-      body.serialNo != null && body.serialNo !== ''
+    const cleanChamber = body.chamber ? String(body.chamber).trim() : '';
+    const cleanPreferredDate = body.preferredDate ? String(body.preferredDate).trim() : '';
+
+    const providedSerial =
+      body.serialNo != null && body.serialNo !== '' && Number(body.serialNo) > 0
         ? Number(body.serialNo)
-        : body.serialNumber != null && body.serialNumber !== ''
+        : body.serialNumber != null && body.serialNumber !== '' && Number(body.serialNumber) > 0
         ? Number(body.serialNumber)
-        : undefined;
+        : null;
+
+    const nextSerial = providedSerial || (await getNextSerialNumber(cleanChamber, cleanPreferredDate));
+    const resolvedReceiptNo = body.receiptNo ? String(body.receiptNo).trim() : String(nextSerial);
 
     const newAppointment = new Appointment({
-      serialNo: resolvedSerial,
-      serialNumber: resolvedSerial,
-      receiptNo: body.receiptNo ? String(body.receiptNo).trim() : '',
+      serialNo: nextSerial,
+      serialNumber: nextSerial,
+      receiptNo: resolvedReceiptNo,
       date: body.date ? String(body.date).trim() : new Date().toLocaleDateString('en-GB'),
       type: body.type === 'project' ? 'project' : 'general',
       patientName: body.patientName ? String(body.patientName).trim() : '',
       age: body.age ? String(body.age).trim() : '',
-      guardianName: body.guardianName ? String(body.guardianName).trim() : '',
+      guardianName: body.guardianName ? guardianNameOrDefault(body.guardianName) : '',
       address: body.address ? String(body.address).trim() : '',
       phone: resolvedPhone,
       mobile: resolvedMobile,
-      chamber: body.chamber ? String(body.chamber).trim() : '',
-      preferredDate: body.preferredDate ? String(body.preferredDate).trim() : '',
+      chamber: cleanChamber,
+      preferredDate: cleanPreferredDate,
       problem: body.problem ? String(body.problem).trim() : '',
-      paymentMethod: body.paymentMethod ? String(body.paymentMethod).trim() : 'none',
+      paymentMethod: paymentMethodOrDefault(body.paymentMethod),
       trxId: body.trxId ? String(body.trxId).trim().toUpperCase() : '',
       advancePaid: Number(body.advancePaid) || 0,
     });
@@ -112,15 +104,29 @@ app.post(['/api/appointments', '/appointments'], async (req, res) => {
       success: true,
       message: 'Appointment booked successfully!',
       serialNo: savedAppointment.serialNo ?? savedAppointment.serialNumber,
+      receiptNo: savedAppointment.receiptNo,
+      whatsappSent: false,
       data: savedAppointment,
     });
   } catch (error) {
+    console.error('POST /api/appointments error:', error);
     if (error.name === 'ValidationError') {
       return res.status(400).json({ success: false, error: error.message });
+    }
+    if (error.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        error: 'Duplicate record or serial number conflict',
+        details: error.keyValue,
+      });
     }
     res.status(500).json({ success: false, error: error.message });
   }
 });
+
+function paymentMethodOrDefault(val) {
+  return val ? String(val).trim() : 'none';
+}
 
 app.get(['/api/appointments', '/appointments'], async (req, res) => {
   try {
@@ -132,8 +138,14 @@ app.get(['/api/appointments', '/appointments'], async (req, res) => {
       data: appointments,
     });
   } catch (error) {
+    console.error('GET /api/appointments error:', error);
     res.status(500).json({ success: false, error: error.message });
   }
+});
+
+app.use((err, req, res, next) => {
+  console.error('Unhandled Express Error:', err);
+  res.status(500).json({ success: false, error: err.message || 'Internal Server Error' });
 });
 
 app.listen(PORT, () => {
