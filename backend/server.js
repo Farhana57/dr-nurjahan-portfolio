@@ -29,7 +29,7 @@ const corsOptions = {
 
 app.use(cors(corsOptions));
 app.options('{*splat}', cors(corsOptions));
-app.use(express.json());
+app.use(express.json({ limit: '1mb' }));
 
 function guardianNameOrDefault(val) {
   return String(val || '').trim();
@@ -93,6 +93,13 @@ app.post(['/api/appointments', '/appointments'], async (req, res) => {
     const cleanChamber = body.chamber ? String(body.chamber).trim() : '';
     const cleanPreferredDate = body.preferredDate ? String(body.preferredDate).trim() : '';
 
+    const hasExplicitSerial =
+      body.serialNo != null && body.serialNo !== '' && Number(body.serialNo) > 0
+        ? true
+        : body.serialNumber != null && body.serialNumber !== '' && Number(body.serialNumber) > 0
+        ? true
+        : false;
+
     const providedSerial =
       body.serialNo != null && body.serialNo !== '' && Number(body.serialNo) > 0
         ? Number(body.serialNo)
@@ -100,32 +107,46 @@ app.post(['/api/appointments', '/appointments'], async (req, res) => {
         ? Number(body.serialNumber)
         : null;
 
-    const nextSerial = providedSerial || (await getNextSerialNumber(cleanChamber, cleanPreferredDate));
-    const resolvedReceiptNo = body.receiptNo ? String(body.receiptNo).trim() : String(nextSerial);
+    let savedAppointment = null;
+    const maxAttempts = hasExplicitSerial ? 1 : 3;
 
-    const newAppointment = new Appointment({
-      serialNo: nextSerial,
-      serialNumber: nextSerial,
-      receiptNo: resolvedReceiptNo,
-      date: body.date ? String(body.date).trim() : new Date().toLocaleDateString('en-GB'),
-      type: body.type === 'project' ? 'project' : 'general',
-      patientName: body.patientName ? String(body.patientName).trim() : '',
-      age: body.age ? String(body.age).trim() : '',
-      guardianName: body.guardianName ? guardianNameOrDefault(body.guardianName) : '',
-      address: body.address ? String(body.address).trim() : '',
-      phone: resolvedPhone,
-      mobile: resolvedMobile,
-      chamber: cleanChamber,
-      preferredDate: cleanPreferredDate,
-      problem: body.problem ? String(body.problem).trim() : '',
-      paymentMethod: paymentMethodOrDefault(body.paymentMethod),
-      trxId: body.trxId ? String(body.trxId).trim().toUpperCase() : '',
-      advancePaid: Number(body.advancePaid) || 0,
-    });
+    for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+      const nextSerial =
+        providedSerial || (await getNextSerialNumber(cleanChamber, cleanPreferredDate)) + attempt;
+      const resolvedReceiptNo = body.receiptNo ? String(body.receiptNo).trim() : String(nextSerial);
 
-    const savedAppointment = await newAppointment.save();
+      const newAppointment = new Appointment({
+        serialNo: nextSerial,
+        serialNumber: nextSerial,
+        receiptNo: resolvedReceiptNo,
+        date: body.date ? String(body.date).trim() : new Date().toLocaleDateString('en-GB'),
+        type: body.type === 'project' ? 'project' : 'general',
+        patientName: body.patientName ? String(body.patientName).trim() : '',
+        age: body.age ? String(body.age).trim() : '',
+        guardianName: body.guardianName ? guardianNameOrDefault(body.guardianName) : '',
+        address: body.address ? String(body.address).trim() : '',
+        phone: resolvedPhone,
+        mobile: resolvedMobile,
+        chamber: cleanChamber,
+        preferredDate: cleanPreferredDate,
+        problem: body.problem ? String(body.problem).trim() : '',
+        paymentMethod: paymentMethodOrDefault(body.paymentMethod),
+        trxId: body.trxId ? String(body.trxId).trim().toUpperCase() : '',
+        advancePaid: Number(body.advancePaid) || 0,
+      });
 
-    res.status(201).json({
+      try {
+        savedAppointment = await newAppointment.save();
+        break;
+      } catch (saveErr) {
+        if (saveErr.code === 11000 && attempt < maxAttempts - 1) {
+          continue;
+        }
+        throw saveErr;
+      }
+    }
+
+    return res.status(201).json({
       success: true,
       message: 'Appointment booked successfully!',
       serialNo: savedAppointment.serialNo ?? savedAppointment.serialNumber,
@@ -145,7 +166,7 @@ app.post(['/api/appointments', '/appointments'], async (req, res) => {
         details: error.keyValue,
       });
     }
-    res.status(500).json({ success: false, error: error.message });
+    return res.status(500).json({ success: false, error: error.message });
   }
 });
 
@@ -153,25 +174,27 @@ app.get(['/api/appointments', '/appointments'], async (req, res) => {
   try {
     await connectDB();
     const appointments = await Appointment.find().sort({ createdAt: -1 });
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       count: appointments.length,
       data: appointments,
     });
   } catch (error) {
     console.error('GET /api/appointments error:', error);
-    res.status(500).json({ success: false, error: error.message });
+    return res.status(500).json({ success: false, error: error.message });
   }
 });
 
 app.use((err, req, res, next) => {
   console.error('Unhandled Express Error:', err);
   const statusCode = err.message && err.message.startsWith('Not allowed by CORS') ? 403 : 500;
-  res.status(statusCode).json({ success: false, error: err.message || 'Internal Server Error' });
+  return res.status(statusCode).json({ success: false, error: err.message || 'Internal Server Error' });
 });
 
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
+  });
+}
 
 module.exports = app;
