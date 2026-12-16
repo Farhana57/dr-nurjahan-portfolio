@@ -28,11 +28,15 @@ const corsOptions = {
 };
 
 app.use(cors(corsOptions));
-app.options('*', cors(corsOptions));
+app.options('{*splat}', cors(corsOptions));
 app.use(express.json());
 
 function guardianNameOrDefault(val) {
   return String(val || '').trim();
+}
+
+function paymentMethodOrDefault(val) {
+  return val ? String(val).trim() : 'none';
 }
 
 async function getNextSerialNumber(chamber, preferredDate) {
@@ -145,10 +149,6 @@ app.post(['/api/appointments', '/appointments'], async (req, res) => {
   }
 });
 
-function paymentMethodOrDefault(val) {
-  return val ? String(val).trim() : 'none';
-}
-
 app.get(['/api/appointments', '/appointments'], async (req, res) => {
   try {
     await connectDB();
@@ -166,7 +166,8 @@ app.get(['/api/appointments', '/appointments'], async (req, res) => {
 
 app.use((err, req, res, next) => {
   console.error('Unhandled Express Error:', err);
-  res.status(500).json({ success: false, error: err.message || 'Internal Server Error' });
+  const statusCode = err.message && err.message.startsWith('Not allowed by CORS') ? 403 : 500;
+  res.status(statusCode).json({ success: false, error: err.message || 'Internal Server Error' });
 });
 
 app.listen(PORT, () => {
